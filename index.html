@@ -331,6 +331,7 @@
 
             <div class="btn-row">
                 <button class="btn-sm btn-gemini" onclick="askManualGemini()">🔍 Mesajı Analiz Et</button>
+                <button class="btn-sm btn-secondary" id="scanManualLinkButton" onclick="scanManualLink()">🧪 Linki İzole Ortamda İncele</button>
                 <button class="btn-sm btn-secondary" onclick="addManualToInbox()">+ Gelen Kutusuna Ekle</button>
                 <button class="btn-sm btn-secondary" onclick="clearManualBox()">Temizle</button>
             </div>
@@ -534,6 +535,176 @@
                 throw new Error(data.error || "API yanıtı alınamadı");
             }
             return data.answer;
+        }
+
+
+        function showManualScanMessage(message, reportUrl) {
+            const box = document.getElementById("manualResultBox");
+            box.replaceChildren();
+
+            const messageNode = document.createElement("div");
+            messageNode.textContent = message;
+            box.appendChild(messageNode);
+
+            if (reportUrl) {
+                const link = document.createElement("a");
+                link.href = reportUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "URLScan raporunu aç";
+                link.style.display = "inline-block";
+                link.style.marginTop = "9px";
+                link.style.color = "var(--accent-blue)";
+                box.appendChild(link);
+            }
+        }
+
+        function normalizeScanUrl(rawUrl) {
+            let value = String(rawUrl || "").trim();
+            value = value.replace(/[.,!?;:)\]}>'"”’]+$/g, "");
+
+            if (value.toLowerCase().startsWith("www.")) {
+                value = "https://" + value;
+            }
+
+            const parsed = new URL(value);
+            if (!["http:", "https:"].includes(parsed.protocol)) {
+                throw new Error("Yalnızca http:// veya https:// bağlantıları taranabilir.");
+            }
+            if (parsed.username || parsed.password) {
+                throw new Error("Kullanıcı adı/şifre içeren bağlantılar taranamaz.");
+            }
+            return parsed.toString();
+        }
+
+        function waitForScan(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function scanManualLink() {
+            const input = document.getElementById("manualMessageInput").value.trim();
+            const button = document.getElementById("scanManualLinkButton");
+
+            if (!input) {
+                showManualScanMessage("Önce analiz alanına taramak istediğin bağlantıyı veya bağlantı içeren mesajı yaz.");
+                return;
+            }
+
+            const links = extractLinks(input);
+            if (links.length === 0) {
+                showManualScanMessage("Mesaj içinde http://, https:// veya www. ile başlayan bir bağlantı bulamadım.");
+                return;
+            }
+
+            let scanUrl;
+            try {
+                scanUrl = normalizeScanUrl(links[0]);
+            } catch (error) {
+                showManualScanMessage("Bağlantı geçersiz: " + error.message);
+                return;
+            }
+
+            const consent = window.confirm(
+                "Bu bağlantı urlscan.io hizmetinin uzaktaki tarayıcı ortamında açılarak incelenecek. " +
+                "Dijital Kalkan bağlantıyı senin cihazında açmaz. Tarama ÖZEL (private) olarak gönderilir; " +
+                "urlscan hesabının ücretsiz planında günlük özel tarama kotası vardır. " +
+                "Yine de bağlantının kendisi üçüncü taraf tarama hizmetine gönderilir. " +
+                "Şifre, oturum anahtarı, kişisel bilgi veya kurum içi/gizli bağlantı içeren URL'leri tarama. " +
+                "Devam etmek istiyor musun?"
+            );
+            if (!consent) return;
+
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = "⏳ İzole ortam başlatılıyor...";
+            showManualScanMessage("Bağlantı urlscan.io izole tarayıcısına gönderiliyor...");
+
+            try {
+                const submitResponse = await fetch("/api/scan", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url: scanUrl })
+                });
+
+                const submitData = await submitResponse.json().catch(() => ({}));
+                if (!submitResponse.ok) {
+                    throw new Error(submitData.error || "Tarama başlatılamadı.");
+                }
+
+                const uuid = submitData.uuid;
+                const reportUrl = submitData.resultUrl || (uuid
+                    ? "https://urlscan.io/result/" + encodeURIComponent(uuid) + "/"
+                    : null);
+
+                if (!uuid) {
+                    throw new Error("Tarama servisi geçerli bir tarama kimliği döndürmedi.");
+                }
+
+                showManualScanMessage(
+                    "✅ İzole tarama başlatıldı.\n" +
+                    "Bağlantı: " + scanUrl + "\n" +
+                    "Tarama kimliği: " + uuid + "\n" +
+                    "Sayfa uzaktaki tarayıcıda yükleniyor. İlk sonuçlar genellikle 30 saniyeden sonra hazır olur.",
+                    reportUrl
+                );
+
+                // urlscan scans can take longer than 30 seconds; poll for up to 90 seconds.
+                for (let attempt = 1; attempt <= 18; attempt++) {
+                    await waitForScan(5000);
+
+                    const resultResponse = await fetch(
+                        "/api/scan?uuid=" + encodeURIComponent(uuid),
+                        { method: "GET", cache: "no-store" }
+                    );
+                    const resultData = await resultResponse.json().catch(() => ({}));
+
+                    if (!resultResponse.ok) {
+                        throw new Error(resultData.error || "Tarama sonucu alınamadı.");
+                    }
+
+                    if (resultData.pending) {
+                        button.textContent = "⏳ Tarama sürüyor (" + attempt + "/18)";
+                        continue;
+                    }
+
+                    const page = resultData.page || {};
+                    const verdict = resultData.verdict || {};
+                    const categories = Array.isArray(verdict.categories) ? verdict.categories : [];
+                    const brands = Array.isArray(verdict.brands) ? verdict.brands : [];
+
+                    const lines = [
+                        "✅ İzole tarama tamamlandı.",
+                        "Gönderilen bağlantı: " + (resultData.submittedUrl || scanUrl),
+                        "Son açılan adres: " + (page.finalUrl || "Bilgi yok"),
+                        "Sayfa başlığı: " + (page.title || "Bilgi yok"),
+                        "HTTP durumu: " + (page.status || "Bilgi yok"),
+                        "URLScan risk puanı: " + (Number.isFinite(verdict.score) ? verdict.score + " (−100 daha meşru, +100 daha kötü yönde)" : "Belirtilmedi"),
+                        "Risk kategorileri: " + (categories.length ? categories.join(", ") : "Bu taramada kategori eşleşmesi bildirilmedi."),
+                        "Marka eşleşmeleri: " + (brands.length ? brands.join(", ") : "Yok")
+                    ];
+
+                    lines.push(
+                        "Not: Kategori eşleşmesi bulunmaması bağlantının kesin güvenli olduğu anlamına gelmez. " +
+                        "Bu sonuç, urlscan.io'nun tarama anındaki gözlemleridir."
+                    );
+
+                    showManualScanMessage(lines.join("\n"), resultData.resultUrl || reportUrl);
+                    return;
+                }
+
+                showManualScanMessage(
+                    "Tarama isteği başarıyla gönderildi ancak sonuç 90 saniye içinde hazır olmadı. " +
+                    "Birkaç dakika sonra tekrar deneyebilir veya URLScan raporunu açabilirsin.\n" +
+                    "Tarama kimliği: " + uuid,
+                    reportUrl
+                );
+            } catch (error) {
+                console.error("İzole link tarama hatası:", error);
+                showManualScanMessage("⚠️ İzole tarama yapılamadı: " + error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
         }
 
         async function askManualGemini() {
