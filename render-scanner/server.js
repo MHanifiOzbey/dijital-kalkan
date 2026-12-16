@@ -152,7 +152,7 @@ app.post('/api/scan', async (req, res) => {
       args: [
         '--disable-dev-shm-usage', '--disable-gpu', '--disable-extensions',
         '--disable-background-networking', '--disable-sync', '--disable-default-apps',
-        '--no-first-run', '--disable-features=WebRtcHideLocalIpsWithMdns,IsolateOrigins,site-per-process'
+        '--no-first-run'
       ]
     });
     context = await browser.newContext({
