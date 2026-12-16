@@ -1,56 +1,43 @@
 # Dijital Kalkan – Render Playwright tarayıcısı
 
-Bu ekleme, mevcut Vercel arayüzündeki **“Linki İzole Ortamda İncele”** düğmesini URLScan.io yerine Render'da çalışan Playwright servisine bağlar. `api/gemini.js` ve Gemini analiz akışı değiştirilmedi.
+Bu sürüm mevcut Vercel arayüzünü korur ve **Linki İzole Ortamda İncele** özelliğini Render üzerinde çalışan Playwright servisine bağlar. Gemini mesaj analizi (`api/gemini.js`) değiştirilmemiştir.
 
-## 1) Render servisini oluştur
+## Render ayarları
 
-1. Render Dashboard → **New → Web Service**.
-2. GitHub deposu olarak güncellediğin kendi deponu/fork'unu seç.
-3. Branch: değişiklikleri gönderdiğin dal (ör. `main`).
-4. **Root Directory:** `render-scanner`
-5. **Language:** `Docker`
-6. **Dockerfile Path:** `Dockerfile`
-7. **Instance Type:** `Free`
-8. **Health Check Path:** `/health`
-9. Environment Variables bölümüne ekle:
-   - `ALLOWED_ORIGINS` = `https://dijital-kalkan-theta.vercel.app`
-   - `NODE_ENV` = `production`
-10. Create Web Service / Deploy.
+- Service type: Web Service
+- Runtime: Docker
+- Root Directory: `render-scanner`
+- Dockerfile Path: `Dockerfile`
+- Instance: Free (512 MB RAM sınırı; Chromium her sitede çalışmayabilir)
+- Health Check Path: `/health`
+- Environment: `ALLOWED_ORIGINS=https://dijital-kalkan-theta.vercel.app`
 
-> Root Directory `render-scanner` olmalı; böylece Docker build context içinde doğru `package.json` ve `server.js` dosyaları bulunur.
+Render servisinin canlı adresi şu an:
 
-## 2) Vercel arayüzünü Render'a bağla
+`https://dijital-kalkan-scanner.onrender.com`
 
-Deploy tamamlanınca Render servisinin `https://....onrender.com` adresini kopyala.
+Ana `index.html` dosyasında `RENDER_SCANNER_URL` bu adrese ayarlanmıştır. Vercel GitHub entegrasyonu ile yeni commit otomatik yayınlanır.
 
-Ana klasördeki `index.html` içinde şu satırı bul:
+## Bu sürümdeki güvenlik önlemleri
 
-```js
-const RENDER_SCANNER_URL = "https://YOUR-RENDER-SERVICE.onrender.com";
-```
+- Yalnızca HTTP/HTTPS, standart portlar; URL kullanıcı adı/parolası ve gizli token olabilecek sorgu parametreleri reddedilir.
+- IP literal, localhost, yerel/ayrılmış alan adları ve özel/yerel/rezerve IP'lere çözümlenen DNS kayıtları reddedilir.
+- İlk URL yanında sayfa alt istekleri de istek öncesinde DNS kontrolünden geçirilir.
+- Service worker, indirme, açılır pencere, WebSocket, medya ve font istekleri kapatılır/engellenir.
+- Tarama başına istek ve yönlendirme sayısı sınırlıdır; DNS, navigasyon ve toplam tarama zaman aşımı vardır.
+- Tek tarama eşzamanlı çalışır; IP başına 10 dakikada en fazla 3 tarama kabul edilir.
+- Form alanlarının değerleri okunmaz; yalnızca form sayısı ve parola alanı varlığı ölçülür.
+- Sonuçlar diske kaydedilmez.
 
-`YOUR-RENDER-SERVICE` bölümünü Render'ın verdiği gerçek adresle değiştir. Sonra `index.html` dosyasını GitHub deposuna gönder. Vercel otomatik deploy ettiğinde düğme Render API'sine istek gönderecek.
+## Deploy
 
-## 3) Servisi test et
+1. `render-scanner/server.js` ve `index.html` değişikliklerini Render servisine bağlı GitHub deposuna commit edin.
+2. Render otomatik deploy etmiyorsa Manual Deploy → Deploy latest commit seçin.
+3. `https://dijital-kalkan-scanner.onrender.com/health` adresinde `ok: true` yanıtını doğrulayın.
+4. Vercel deployment tamamlanınca canlı sitede genel ve zararsız bir test URL'si ile tarama yapın.
 
-Render servis adresinin sonuna `/health` ekleyerek aç:
+## Önemli güvenlik sınırları
 
-`https://....onrender.com/health`
+Bu uygulama bir eğitim/prototip tarayıcısıdır; profesyonel malware sandbox'ı veya mutlak ağ izolasyonu değildir. DNS kontrolü istek öncesinde yapılır; DNS rebinding/TOCTOU riskini tek başına ortadan kaldırmaz. Render Free planında ağ katmanı egress firewall'ı yapılandırılmadığından, bilinmeyen veya hassas URL'leri taramayın. Daha güçlü güvenlik için tarayıcıyı ayrı bir ağ politikası/egress proxy arkasına almak gerekir.
 
-Beklenen cevap:
-
-```json
-{"ok":true,"service":"dijital-kalkan-render-scanner"}
-```
-
-Sonra Vercel sitesinde genel bir test URL'si girip **Linki İzole Ortamda İncele** düğmesini dene.
-
-## Teknik notlar ve sınırlar
-
-- Render Free web servisleri 15 dakika gelen istek almazsa uykuya geçer; sonraki ilk istekte yaklaşık bir dakikalık soğuk başlangıç olabilir. Ücretsiz servisler ayda 750 instance saatini paylaşır.
-- Free instance 512 MB RAM ile sınırlıdır. Chromium bazı sitelerde bu sınırı aşabilir; bellek yetersizliği nedeniyle servis yeniden başlarsa ücretsiz planda her URL'nin taranması garanti edilemez.
-- Servis her seferinde tek tarama kabul eder ve IP başına 10 dakikada en fazla 3 tarama uygular.
-- Yerel/özel IP'lere, IP literal adreslerine ve standart dışı portlara giden istekler engellenir; tarayıcı alt istekleri de kontrol edilir.
-- Çıktı teknik gözlemler sunar (son URL, başlık, HTTP durumu, sayfa metni önizlemesi ve bazı DOM işaretleri). Bu sonuçlar tek başına güvenli/zararlı kararı veya kesin risk puanı değildir.
-- Bu, eğitim/prototip amaçlı bir uzak tarayıcıdır; profesyonel malware analiz sandbox'ı veya kusursuz ağ izolasyonu yerine geçmez. Gizli, oturum anahtarı içeren veya kişisel veri barındıran URL'leri göndermeyin.
-- Render Free dosya sistemi kalıcı değildir. Uygulama tarama sonuçlarını diske kaydetmez.
+Render Free servisleri hareketsizlikte uykuya geçebilir ve ilk istekte soğuk başlangıç yaşanabilir. 512 MB RAM, yoğun sayfalarda Chromium için yetersiz kalabilir.

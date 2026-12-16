@@ -152,7 +152,7 @@ app.post('/api/scan', async (req, res) => {
       args: [
         '--disable-dev-shm-usage', '--disable-gpu', '--disable-extensions',
         '--disable-background-networking', '--disable-sync', '--disable-default-apps',
-        '--no-first-run'
+        '--no-first-run', '--disable-features=WebRtcHideLocalIpsWithMdns,IsolateOrigins,site-per-process'
       ]
     });
     context = await browser.newContext({
@@ -288,4 +288,3 @@ app.use((error, _req, res, _next) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => console.log(`Dijital Kalkan scanner listening on 0.0.0.0:${PORT}`));
-

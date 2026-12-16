@@ -524,13 +524,13 @@
             ].join("\n");
         }
 
-        async function callGeminiBackend(messageText, selectedLink, question) {
+        async function callGeminiBackend(messageText, selectedLink, question, scanResult = null) {
             const res = await fetch("/api/gemini", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ messageText, selectedLink, question })
+                body: JSON.stringify({ messageText, selectedLink, question, scanResult })
             });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.answer) {
                 throw new Error(data.error || "API yanıtı alınamadı");
             }
@@ -602,25 +602,19 @@
                 return;
             }
 
-            if (RENDER_SCANNER_URL.includes("YOUR-RENDER-SERVICE")) {
-                showManualScanMessage("Tarama servisi henüz siteye bağlanmadı. Render dağıtımından sonra RENDER_SCANNER_URL adresi güncellenmeli.");
-                return;
-            }
-
             const consent = window.confirm(
-                "Bu bağlantı, Render sunucusunda çalışan uzak Playwright tarayıcısında açılarak incelenecek. " +
-                "Bağlantı senin cihazında açılmaz. Tarayıcı sayfa başlığı, son URL, HTTP durumu ve bazı sayfa işaretlerini toplar. " +
-                "Şifre, oturum anahtarı, kişisel bilgi veya kurum içi/gizli bağlantı içeren URL'leri tarama. " +
-                "Uzak tarama, hedef sitenin zararsız olduğunu garanti etmez. Devam etmek istiyor musun?"
+                "Bu bağlantı Render sunucusunda çalışan uzak Playwright tarayıcısında incelenecek. " +
+                "Teknik bulgular Gemini'ye gönderilerek değerlendirilecek. Gizli, kişisel veya oturum bilgisi içeren URL'leri tarama. " +
+                "Bu işlem sitenin zararsız olduğunu garanti etmez. Devam etmek istiyor musun?"
             );
             if (!consent) return;
 
             const originalText = button.textContent;
             button.disabled = true;
             button.textContent = "⏳ Render üzerinde inceleniyor...";
-            showManualScanMessage("Render tarama servisi uyandırılıyor ve bağlantı izole tarayıcıda inceleniyor. Ücretsiz planda ilk açılış yaklaşık bir dakika sürebilir.");
 
             try {
+                showManualScanMessage("Render tarama servisi uyandırılıyor ve bağlantı inceleniyor...");
                 const response = await fetch(RENDER_SCANNER_URL.replace(/\/$/, "") + "/api/scan", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -640,15 +634,35 @@
                     "HTTP durumu: " + (page.status ?? "Belirlenemedi"),
                     "Sayfa yükleme süresi: " + (page.loadTimeMs != null ? page.loadTimeMs + " ms" : "Belirlenemedi"),
                     "Yönlendirme sayısı: " + (signals.redirectCount ?? 0),
+                    "İstek sayısı: " + (signals.requestCount ?? 0),
+                    "Engellenen istek: " + (signals.blockedRequestCount ?? 0),
                     "Form sayısı: " + (signals.formCount ?? 0),
                     "Parola alanı bulundu: " + (signals.passwordField ? "Evet" : "Hayır"),
                     "Harici iframe sayısı: " + (signals.externalIframeCount ?? 0),
                     "Harici JavaScript sayısı: " + (signals.externalScriptCount ?? 0),
-                    "Ekran görüntüsü: " + (data.screenshotCaptured ? "Alındı" : "Alınmadı"),
-                    "Başlık/URL dışında sayfa metni: " + (page.textPreview || "Alınamadı"),
-                    "Önemli: Bu teknik gözlemler otomatik bir güvenlik hükmü değildir. Parola alanı veya yönlendirme bulunması tek başına dolandırıcılık kanıtı değildir; bulunmaması da sitenin güvenli olduğunu göstermez."
+                    "Sayfa metni: " + (page.textPreview || "Alınamadı"),
+                    "Önemli: Teknik gözlemler tek başına güvenlik hükmü değildir."
                 ];
-                showManualScanMessage(lines.join("\n"), page.finalUrl && /^https?:\/\//i.test(page.finalUrl) ? page.finalUrl : null);
+
+                showManualScanMessage(lines.join("\n") + "\n\n⏳ Gemini teknik bulguları değerlendiriyor...");
+
+                try {
+                    const geminiAnswer = await callGeminiBackend(
+                        input,
+                        scanUrl,
+                        "Bu bağlantıyı Playwright teknik tarama sonuçlarıyla birlikte değerlendir.",
+                        data
+                    );
+                    lines.push("", "========== GEMINI GÜVENLİK DEĞERLENDİRMESİ ==========", geminiAnswer);
+                } catch (geminiError) {
+                    console.error("Gemini analiz hatası:", geminiError);
+                    lines.push("", "⚠️ Gemini değerlendirmesi yapılamadı: " + geminiError.message);
+                }
+
+                showManualScanMessage(
+                    lines.join("\n"),
+                    page.finalUrl && /^https?:\/\//i.test(page.finalUrl) ? page.finalUrl : null
+                );
             } catch (error) {
                 console.error("Render izole link tarama hatası:", error);
                 showManualScanMessage("⚠️ İzole tarama yapılamadı: " + error.message);
