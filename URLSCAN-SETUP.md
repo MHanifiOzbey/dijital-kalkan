@@ -1,4 +1,4 @@
-# Dijital Kalkan — İzole bağlantı taraması
+# Scam Detector — İzole bağlantı taraması
 
 Bu yama, mevcut ana sayfaya **“Linki İzole Ortamda İncele”** düğmesini ekler ve URLScan.io'nun uzaktaki tarayıcı ortamına URL gönderir. Tarama, kullanıcının bilgisayarında açılmaz.
 
@@ -24,10 +24,10 @@ API kullanımı için URLScan hesabından bir API anahtarı oluşturulmalıdır:
 
 ## GitHub'a yükleme yolu
 
-Bu projede Vercel'in Root Directory ayarı `dijital-kalkan-main` klasörünü gösteriyorsa, dosyalar şu yerlere gitmelidir:
+Bu projede Vercel'in Root Directory ayarı `Scam-Detector-main` klasörünü gösteriyorsa, dosyalar şu yerlere gitmelidir:
 
-- `dijital-kalkan-main/index.html` (mevcut dosyanın üzerine)
-- `dijital-kalkan-main/api/scan.js` (yeni dosya)
+- `Scam-Detector-main/index.html` (mevcut dosyanın üzerine)
+- `Scam-Detector-main/api/scan.js` (yeni dosya)
 
 `api/gemini.js` dosyasını silmeyin veya değiştirmeyin.
 

@@ -1,4 +1,4 @@
-# Dijital Kalkan – Render Playwright tarayıcısı
+# Scam Detector – Render Playwright tarayıcısı
 
 Bu ekleme, mevcut Vercel arayüzündeki **“Linki İzole Ortamda İncele”** düğmesini URLScan.io yerine Render'da çalışan Playwright servisine bağlar. `api/gemini.js` ve Gemini analiz akışı değiştirilmedi.
 
@@ -13,7 +13,7 @@ Bu ekleme, mevcut Vercel arayüzündeki **“Linki İzole Ortamda İncele”** d
 7. **Instance Type:** `Free`
 8. **Health Check Path:** `/health`
 9. Environment Variables bölümüne ekle:
-   - `ALLOWED_ORIGINS` = `https://dijital-kalkan-theta.vercel.app`
+   - `ALLOWED_ORIGINS` = `https://scam-detector-maun.vercel.app`
    - `NODE_ENV` = `production`
 10. Create Web Service / Deploy.
 
@@ -40,7 +40,7 @@ Render servis adresinin sonuna `/health` ekleyerek aç:
 Beklenen cevap:
 
 ```json
-{"ok":true,"service":"dijital-kalkan-render-scanner"}
+{"ok":true,"service":"Scam-Detector-render-scanner"}
 ```
 
 Sonra Vercel sitesinde genel bir test URL'si girip **Linki İzole Ortamda İncele** düğmesini dene.

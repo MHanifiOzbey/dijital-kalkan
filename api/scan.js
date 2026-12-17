@@ -114,7 +114,7 @@ function checkRateLimit(req) {
 
 async function submitScan(req, res, apiKey) {
   if (!sameOrigin(req)) {
-    return json(res, 403, { error: "Bu istek yalnızca Dijital Kalkan sitesi üzerinden yapılabilir." });
+    return json(res, 403, { error: "Bu istek yalnızca Scam Detector sitesi üzerinden yapılabilir." });
   }
 
   if (!checkRateLimit(req)) {
@@ -136,7 +136,7 @@ async function submitScan(req, res, apiKey) {
       body: JSON.stringify({
         url: target.url,
         visibility: "private",
-        tags: ["dijital-kalkan"]
+        tags: ["Scam-Detector"]
       }),
       signal: AbortSignal.timeout(15000)
     });
@@ -171,7 +171,7 @@ async function submitScan(req, res, apiKey) {
 
 async function getScanResult(req, res, apiKey) {
   if (!sameOrigin(req)) {
-    return json(res, 403, { error: "Bu istek yalnızca Dijital Kalkan sitesi üzerinden yapılabilir." });
+    return json(res, 403, { error: "Bu istek yalnızca Scam Detector sitesi üzerinden yapılabilir." });
   }
 
   const requestUrl = new URL(req.url, `https://${req.headers?.host || "localhost"}`);

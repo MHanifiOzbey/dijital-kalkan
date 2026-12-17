@@ -1,4 +1,4 @@
-# Dijital Kalkan – Render Playwright tarayıcısı
+# Scam Detector – Render Playwright tarayıcısı
 
 Bu sürüm mevcut Vercel arayüzünü korur ve **Linki İzole Ortamda İncele** özelliğini Render üzerinde çalışan Playwright servisine bağlar. Gemini mesaj analizi (`api/gemini.js`) değiştirilmemiştir.
 
@@ -10,11 +10,11 @@ Bu sürüm mevcut Vercel arayüzünü korur ve **Linki İzole Ortamda İncele** 
 - Dockerfile Path: `Dockerfile`
 - Instance: Free (512 MB RAM sınırı; Chromium her sitede çalışmayabilir)
 - Health Check Path: `/health`
-- Environment: `ALLOWED_ORIGINS=https://dijital-kalkan-theta.vercel.app`
+- Environment: `ALLOWED_ORIGINS=https://scam-detector-maun.vercel.app`
 
 Render servisinin canlı adresi şu an:
 
-`https://dijital-kalkan-scanner.onrender.com`
+`https://Scam-Detector-scanner.onrender.com`
 
 Ana `index.html` dosyasında `RENDER_SCANNER_URL` bu adrese ayarlanmıştır. Vercel GitHub entegrasyonu ile yeni commit otomatik yayınlanır.
 
@@ -33,7 +33,7 @@ Ana `index.html` dosyasında `RENDER_SCANNER_URL` bu adrese ayarlanmıştır. Ve
 
 1. `render-scanner/server.js` ve `index.html` değişikliklerini Render servisine bağlı GitHub deposuna commit edin.
 2. Render otomatik deploy etmiyorsa Manual Deploy → Deploy latest commit seçin.
-3. `https://dijital-kalkan-scanner.onrender.com/health` adresinde `ok: true` yanıtını doğrulayın.
+3. `https://Scam-Detector-scanner.onrender.com/health` adresinde `ok: true` yanıtını doğrulayın.
 4. Vercel deployment tamamlanınca canlı sitede genel ve zararsız bir test URL'si ile tarama yapın.
 
 ## Önemli güvenlik sınırları

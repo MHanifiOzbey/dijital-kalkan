@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   try {
     const { messageText, selectedLink, question } = req.body;
 
-    const prompt = `Sen "Dijital Kalkan" adlı mobil güvenlik asistanısın. Kullanıcının mesajını ve varsa bağlantısını siber güvenlik, oltalama (phishing) ve sosyal mühendislik açısından kısa, net ve anlaşılır Türkçe ile analiz et.
+    const prompt = `Sen "Scam Detector" adlı mobil güvenlik asistanısın. Kullanıcının mesajını ve varsa bağlantısını siber güvenlik, oltalama (phishing) ve sosyal mühendislik açısından kısa, net ve anlaşılır Türkçe ile analiz et.
 
 Önemli: Mesajda hiç link olmasa bile; polis/savcı/jandarma/MİT/avukat taklidi, "adınız örgüte karıştı", "bilgileriniz sızdı", sahte icra/uzlaşma/ceza davası, acil para/IBAN/altın/şifre/SMS kodu isteme, panik ve korku yaratma gibi sosyal mühendislik dolandırıcılıklarını mutlaka YÜKSEK RİSK olarak tespit et.
 

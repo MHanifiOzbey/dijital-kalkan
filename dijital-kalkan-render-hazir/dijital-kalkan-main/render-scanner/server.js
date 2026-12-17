@@ -12,7 +12,7 @@ const MAX_SCAN_MS = 30000;
 const MAX_SCANS_PER_WINDOW = 3;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const allowedOrigins = new Set(
-  (process.env.ALLOWED_ORIGINS || 'https://dijital-kalkan-theta.vercel.app')
+  (process.env.ALLOWED_ORIGINS || 'https://scam-detector-maun.vercel.app')
     .split(',').map(value => value.trim()).filter(Boolean)
 );
 
@@ -99,7 +99,7 @@ function checkRateLimit(req) {
   return true;
 }
 
-app.get('/health', (_req, res) => res.json({ ok: true, service: 'dijital-kalkan-render-scanner' }));
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'Scam-Detector-render-scanner' }));
 
 app.post('/api/scan', async (req, res) => {
   if (!checkRateLimit(req)) return res.status(429).json({ error: '10 dakika içinde en fazla 3 tarama yapılabilir. Daha sonra tekrar dene.' });
@@ -132,7 +132,7 @@ app.post('/api/scan', async (req, res) => {
       ignoreHTTPSErrors: false,
       javaScriptEnabled: true,
       viewport: { width: 1280, height: 800 },
-      userAgent: 'DijitalKalkan-RemoteScanner/1.0'
+      userAgent: 'ScamDetector-RemoteScanner/1.0'
     });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
@@ -237,4 +237,4 @@ app.use((error, _req, res, _next) => {
   return res.status(400).json({ error: 'İstek işlenemedi.' });
 });
 
-app.listen(PORT, '0.0.0.0', () => console.log(`Dijital Kalkan scanner listening on 0.0.0.0:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`Scam Detector scanner listening on 0.0.0.0:${PORT}`));
