@@ -330,13 +330,13 @@
             <input type="text" id="manualQuestionInput" class="manual-question-input" placeholder="İsteğe bağlı özel soru (boş bırakırsan otomatik güvenlik analizi yapar)">
 
             <div class="btn-row">
-                <button class="btn-sm btn-gemini" id="scanManualLinkButton" onclick="scanManualLink()">🧪 Linki İzole Ortamda İncele</button>
+                <button class="btn-sm btn-gemini" id="scanManualLinkButton" onclick="scanManualLink()">🧪 Sandbox İncelemesi Başlat</button>
                 <button class="btn-sm btn-secondary" onclick="addManualToInbox()">+ Gelen Kutusuna Ekle</button>
                 <button class="btn-sm btn-secondary" onclick="clearManualBox()">Temizle</button>
             </div>
 
             <div id="manualResultBox" class="manual-result">
-                Yukarıdaki alana bir mesaj veya bağlantı yazıp "🧪 Linki İzole Ortamda İncele" butonuna basabilirsin.
+                Yukarıdaki alana bir mesaj veya bağlantı yazıp "🧪 Sandbox İncelemesi Başlat" butonuna basabilirsin.
             </div>
         </div>
 
@@ -705,7 +705,7 @@
         function clearManualBox() {
             document.getElementById("manualMessageInput").value = "";
             document.getElementById("manualQuestionInput").value = "";
-            document.getElementById("manualResultBox").innerText = "Yukarıdaki alana bir mesaj veya bağlantı yazıp \"🧪 Linki İzole Ortamda İncele\" butonuna basabilirsin.";
+            document.getElementById("manualResultBox").innerText = "Yukarıdaki alana bir mesaj veya bağlantı yazıp \"🧪 Sandbox İncelemesi Başlat\" butonuna basabilirsin.";
         }
 
         function openChat(sender, text) {
