@@ -330,14 +330,13 @@
             <input type="text" id="manualQuestionInput" class="manual-question-input" placeholder="İsteğe bağlı özel soru (boş bırakırsan otomatik güvenlik analizi yapar)">
 
             <div class="btn-row">
-                <button class="btn-sm btn-gemini" onclick="askManualGemini()">🔍 Mesajı Analiz Et</button>
-                <button class="btn-sm btn-secondary" id="scanManualLinkButton" onclick="scanManualLink()">🧪 Linki İzole Ortamda İncele</button>
+                <button class="btn-sm btn-gemini" id="scanManualLinkButton" onclick="scanManualLink()">🧪 Linki İzole Ortamda İncele</button>
                 <button class="btn-sm btn-secondary" onclick="addManualToInbox()">+ Gelen Kutusuna Ekle</button>
                 <button class="btn-sm btn-secondary" onclick="clearManualBox()">Temizle</button>
             </div>
 
             <div id="manualResultBox" class="manual-result">
-                Yukarıdaki alana bir mesaj veya bağlantı yazıp "🔍 Mesajı Analiz Et" butonuna basabilirsin.
+                Yukarıdaki alana bir mesaj veya bağlantı yazıp "🧪 Linki İzole Ortamda İncele" butonuna basabilirsin.
             </div>
         </div>
 
@@ -430,15 +429,12 @@
             const lower = text.toLocaleLowerCase("tr-TR");
             const redFlags = [];
             const riskyWords = [
-                // Oltalama ve hesap baskısı
                 { word: "askıya", label: "Hesap askıya alma baskısı" },
                 { word: "bloke", label: "Hesap bloke uyarısı" },
                 { word: "tıklayın", label: "Acil tıklama yönlendirmesi" },
                 { word: "şifre", label: "Kimlik/şifre talebi riski" },
                 { word: "doğrulama kodu", label: "Onay/SMS kodu talebi" },
                 { word: "iban", label: "Para transferi / IBAN yönlendirmesi" },
-
-                // Sosyal mühendislik, korkutma ve kamu görevlisi taklidi
                 { word: "örgüt", label: "Örgüt/terör suçlamasıyla korkutma taktiği" },
                 { word: "terör", label: "Terör suçlamasıyla panik yaratma" },
                 { word: "sızdı", label: "Veri/bilgi sızıntısı panik taktiği" },
@@ -456,8 +452,6 @@
                 { word: "adınıza", label: "Adınıza işlem/hat açıldı bahanesi" },
                 { word: "operasyon", label: "Sahte gizli operasyon bahanesi" },
                 { word: "gizli tut", label: "Kimseye söyleme / izolasyon taktiği" },
-
-                // Ödül, kargo ve bahis
                 { word: "bonus", label: "Sahte/şüpheli kazanç vaadi" },
                 { word: "kazandınız", label: "Ödül/ikramiye tuzağı" },
                 { word: "casino", label: "Bahis/kumar yönlendirmesi" },
@@ -537,10 +531,7 @@
             return data.answer;
         }
 
-
-        // Render üzerinde çalışan Playwright tarama servisi.
-        // Render deploy edildikten sonra aşağıdaki adresi kendi onrender.com adresinle değiştir.
-        const RENDER_SCANNER_URL = "https://Scam-Detector-scanner.onrender.com";
+        const RENDER_SCANNER_URL = "https://scam-detector-scanner.onrender.com";
 
         function showManualScanMessage(message, reportUrl) {
             const box = document.getElementById("manualResultBox");
@@ -581,16 +572,36 @@
 
         async function scanManualLink() {
             const input = document.getElementById("manualMessageInput").value.trim();
+            const customQ = document.getElementById("manualQuestionInput").value.trim();
             const button = document.getElementById("scanManualLinkButton");
 
             if (!input) {
-                showManualScanMessage("Önce analiz alanına taramak istediğin bağlantıyı veya bağlantı içeren mesajı yaz.");
+                showManualScanMessage("Önce analiz alanına bir mesaj veya bağlantı yaz.");
                 return;
             }
 
             const links = extractLinks(input);
+
             if (links.length === 0) {
-                showManualScanMessage("Mesaj içinde http://, https:// veya www. ile başlayan bir bağlantı bulamadım.");
+                const originalText = button.textContent;
+                const question = customQ || "Bu mesaj güvenli mi, dolandırıcılık riski nedir?";
+                button.disabled = true;
+                button.textContent = "⏳ Mesaj analiz ediliyor...";
+                showManualScanMessage("Bağlantı bulunamadı, mesaj metni doğrudan DeepSeek ile analiz ediliyor...");
+
+                try {
+                    const aiAnswer = await callGeminiBackend(input, null, question);
+                    showManualScanMessage(aiAnswer);
+                } catch (e) {
+                    console.error("DeepSeek API hatası:", e);
+                    showManualScanMessage(
+                        "⚠️ [Yedek Yerel Analiz - API Hatası: " + e.message + "]\n\n" +
+                        buildFallbackAnswer(input, null, question)
+                    );
+                } finally {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
                 return;
             }
 
@@ -604,7 +615,7 @@
 
             const consent = window.confirm(
                 "Bu bağlantı Render sunucusunda çalışan uzak Playwright tarayıcısında incelenecek. " +
-                "Teknik bulgular Gemini'ye gönderilerek değerlendirilecek. Gizli, kişisel veya oturum bilgisi içeren URL'leri tarama. " +
+                "Teknik bulgular DeepSeek'e gönderilerek değerlendirilecek. Gizli, kişisel veya oturum bilgisi içeren URL'leri tarama. " +
                 "Bu işlem sitenin zararsız olduğunu garanti etmez. Devam etmek istiyor musun?"
             );
             if (!consent) return;
@@ -644,19 +655,19 @@
                     "Önemli: Teknik gözlemler tek başına güvenlik hükmü değildir."
                 ];
 
-                showManualScanMessage(lines.join("\n") + "\n\n⏳ Gemini teknik bulguları değerlendiriyor...");
+                showManualScanMessage(lines.join("\n") + "\n\n⏳ DeepSeek teknik bulguları değerlendiriyor...");
 
                 try {
-                    const geminiAnswer = await callGeminiBackend(
+                    const aiAnswer = await callGeminiBackend(
                         input,
                         scanUrl,
-                        "Bu bağlantıyı Playwright teknik tarama sonuçlarıyla birlikte değerlendir.",
+                        customQ || "Bu bağlantıyı Playwright teknik tarama sonuçlarıyla birlikte değerlendir.",
                         data
                     );
-                    lines.push("", "========== GEMINI GÜVENLİK DEĞERLENDİRMESİ ==========", geminiAnswer);
-                } catch (geminiError) {
-                    console.error("Gemini analiz hatası:", geminiError);
-                    lines.push("", "⚠️ Gemini değerlendirmesi yapılamadı: " + geminiError.message);
+                    lines.push("", "========== DEEPSEEK GÜVENLİK DEĞERLENDİRMESİ ==========", aiAnswer);
+                } catch (aiError) {
+                    console.error("DeepSeek analiz hatası:", aiError);
+                    lines.push("", "⚠️ DeepSeek değerlendirmesi yapılamadı: " + aiError.message);
                 }
 
                 showManualScanMessage(
@@ -669,29 +680,6 @@
             } finally {
                 button.disabled = false;
                 button.textContent = originalText;
-            }
-        }
-
-        async function askManualGemini() {
-            const msgText = document.getElementById("manualMessageInput").value.trim();
-            const customQ = document.getElementById("manualQuestionInput").value.trim();
-            const resultBox = document.getElementById("manualResultBox");
-
-            if (!msgText) {
-                resultBox.innerText = "Önce yukarıdaki kutuya analiz edilecek bir mesaj veya bağlantı yaz.";
-                return;
-            }
-
-            const links = extractLinks(msgText);
-            const question = customQ || "Bu manuel girilen mesaj ve varsa bağlantısı güvenli mi, dolandırıcılık riski nedir?";
-            resultBox.innerText = "Asistan analiz ediyor...";
-
-            try {
-                resultBox.innerText = await callGeminiBackend(msgText, links[0] || null, question);
-            } catch (e) {
-                console.error("Gemini API hatası:", e);
-                resultBox.innerText = "⚠️ [Yedek Yerel Analiz - API Hatası: " + e.message + "]\n\n" +
-                    buildFallbackAnswer(msgText, links[0] || null, question);
             }
         }
 
@@ -717,7 +705,7 @@
         function clearManualBox() {
             document.getElementById("manualMessageInput").value = "";
             document.getElementById("manualQuestionInput").value = "";
-            document.getElementById("manualResultBox").innerText = "Yukarıdaki alana bir mesaj veya bağlantı yazıp \"🔍 Mesajı Analiz Et\" butonuna basabilirsin.";
+            document.getElementById("manualResultBox").innerText = "Yukarıdaki alana bir mesaj veya bağlantı yazıp \"🧪 Linki İzole Ortamda İncele\" butonuna basabilirsin.";
         }
 
         function openChat(sender, text) {
@@ -810,7 +798,7 @@
             try {
                 answerBox.innerText = await callGeminiBackend(currentMessage, currentSelectedLink, question);
             } catch (e) {
-                console.error("Gemini API hatası:", e);
+                console.error("DeepSeek API hatası:", e);
                 answerBox.innerText = "⚠️ [Yedek Yerel Analiz - API Hatası: " + e.message + "]\n\n" +
                     buildFallbackAnswer(currentMessage, currentSelectedLink, question);
             }
