@@ -41,3 +41,10 @@ Ana `index.html` dosyasında `RENDER_SCANNER_URL` bu adrese ayarlanmıştır. Ve
 Bu uygulama bir eğitim/prototip tarayıcısıdır; profesyonel malware sandbox'ı veya mutlak ağ izolasyonu değildir. DNS kontrolü istek öncesinde yapılır; DNS rebinding/TOCTOU riskini tek başına ortadan kaldırmaz. Render Free planında ağ katmanı egress firewall'ı yapılandırılmadığından, bilinmeyen veya hassas URL'leri taramayın. Daha güçlü güvenlik için tarayıcıyı ayrı bir ağ politikası/egress proxy arkasına almak gerekir.
 
 Render Free servisleri hareketsizlikte uykuya geçebilir ve ilk istekte soğuk başlangıç yaşanabilir. 512 MB RAM, yoğun sayfalarda Chromium için yetersiz kalabilir.
+
+
+## Chrome / Edge eklentisi DeepSeek API ayarı
+
+Eklenti, `api/extension-analyze.js` uç noktasını çağırır. Vercel Project → Settings → Environment Variables içinde `DEEPSEEK_API_KEY` mevcut olmalı. Ayrıca `ALLOWED_EXTENSION_ORIGINS` değişkenine eklentinin kökenini ekleyin: `chrome-extension://<eklenti-kimliği>`. Edge ve Chrome kimlikleri farklıysa virgülle ayırın. Eklenti kimliği `edge://extensions` veya `chrome://extensions` → Scam Detector → Ayrıntılar ekranında görünür. Değişkeni ekledikten sonra Vercel deployment'ını yeniden başlatın/deploy edin.
+
+Yeni API yalnızca POST ve OPTIONS kabul eder; origin allowlist, istek boyutu/bağlantı sayısı sınırı ve basit IP hız sınırı uygular. DeepSeek anahtarı hiçbir zaman eklenti dosyalarına konulmaz.

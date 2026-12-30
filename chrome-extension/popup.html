@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scam Detector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="logo">🛡️</div>
+      <div>
+        <h1>Scam Detector</h1>
+        <p>Sayfa bağlantı denetimi</p>
+      </div>
+    </header>
+
+    <section class="page-card">
+      <div class="eyebrow">AÇIK SAYFA</div>
+      <div id="page-title" class="page-title">Sayfa bekleniyor…</div>
+      <div id="page-host" class="page-host"></div>
+    </section>
+
+    <button id="scan-button" class="scan-button">🔍 Sayfadaki linkleri tara</button>
+    <div id="status" class="status" role="status">Taramayı başlatmak için butona bas.</div>
+
+    <section id="summary" class="summary hidden">
+      <div class="stat"><strong id="total-count">0</strong><span>Taranan</span></div>
+      <div class="stat safe"><strong id="safe-count">0</strong><span>Düşük risk</span></div>
+      <div class="stat suspicious"><strong id="suspicious-count">0</strong><span>Şüpheli</span></div>
+      <div class="stat danger"><strong id="danger-count">0</strong><span>Yüksek risk</span></div>
+    </section>
+
+    <section id="results-section" class="results-section hidden">
+      <div class="section-heading">
+        <h2>Şüpheli bağlantılar</h2>
+        <span id="flagged-count" class="count-pill">0</span>
+      </div>
+      <div id="results" class="results"></div>
+    </section>
+
+    <div id="empty-state" class="empty-state hidden">⚠️ Şüpheli işaret bulunamadı. Bu, bağlantıların kesin güvenli olduğu anlamına gelmez.</div>
+    <footer>Bu sürüm URL ve bağlantı işaretlerine dayalı ön kontroldür; kesin zararlı yazılım tespiti veya alan adı itibar sorgusu yapmaz.</footer>
+  </main>
+  <script src="analyzer.js"></script>
+  <script src="backend.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
