@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Scam Detector - Mesajlaşma Uygulaması</title>
+    <title>Scam Detector - Güvenlik Analizi</title>
     <style>
         :root {
             --bg-dark: #0b1120;
@@ -12,8 +12,8 @@
             --accent-blue: #38bdf8;
             --accent-indigo: #6366f1;
             --danger-red: #ef4444;
-            --warning-amber: #f59e0b;
-            --success-green: #10b981;
+            --warning-amber: #fb923c;
+            --success-green: #34d399;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
@@ -56,11 +56,11 @@
 
         .main-layout {
             flex: 1;
-            padding: 14px;
+            padding: 20px 14px;
             display: flex;
             flex-direction: column;
             gap: 14px;
-            max-width: 980px;
+            max-width: 820px;
             width: 100%;
             margin: 0 auto;
         }
@@ -69,14 +69,14 @@
             background: #0f172a;
             border: 1px solid rgba(56, 189, 248, 0.45);
             border-radius: 16px;
-            padding: 14px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
         .manual-title {
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
             color: var(--accent-blue);
             display: flex;
@@ -87,14 +87,14 @@
 
         .manual-textarea {
             width: 100%;
-            min-height: 76px;
+            min-height: 110px;
             background: var(--card-light);
             border: 1px solid #334155;
             border-radius: 12px;
-            padding: 11px 12px;
+            padding: 12px;
             color: #fff;
-            font-size: 13px;
-            line-height: 1.45;
+            font-size: 13.5px;
+            line-height: 1.5;
             resize: vertical;
         }
 
@@ -103,7 +103,7 @@
             background: var(--card-light);
             border: 1px solid #334155;
             border-radius: 10px;
-            padding: 9px 12px;
+            padding: 10px 12px;
             color: #fff;
             font-size: 12.5px;
         }
@@ -117,8 +117,8 @@
         .btn-sm {
             border: none;
             border-radius: 9px;
-            padding: 9px 13px;
-            font-size: 12px;
+            padding: 10px 15px;
+            font-size: 12.5px;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
@@ -126,7 +126,12 @@
             gap: 6px;
         }
 
-        .btn-gemini {
+        .btn-sm:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
             background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
             color: #fff;
         }
@@ -141,197 +146,109 @@
             background: var(--card-dark);
             border: 1px solid #334155;
             border-radius: 12px;
-            padding: 11px 12px;
-            font-size: 12.5px;
+            padding: 12px 14px;
+            font-size: 13px;
             line-height: 1.5;
             color: #e2e8f0;
             white-space: pre-line;
         }
 
-        .inbox-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .chat-row {
-            background: var(--card-dark);
-            padding: 13px;
-            border-radius: 14px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        .chat-row:active { background: var(--card-light); }
-
-        .chat-avatar {
-            width: 42px; height: 42px;
-            border-radius: 50%;
-            background: var(--card-light);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px;
-            flex-shrink: 0;
-        }
-
-        .chat-preview-info { flex: 1; min-width: 0; }
-        .chat-sender-name { font-size: 14.5px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
-        .chat-time { font-size: 11px; color: var(--text-muted); }
-        .chat-snippet { font-size: 12px; color: var(--text-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-        /* Sohbet Detay Ekranı */
-        #chatDetailScreen {
-            position: fixed;
-            inset: 0;
-            background: var(--bg-dark);
-            display: none;
-            flex-direction: column;
-            z-index: 40;
-        }
-
-        #chatDetailScreen.active { display: flex; }
-
-        .chat-body {
-            flex: 1;
-            padding: 14px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .message-bubble {
-            background: var(--card-light);
-            padding: 14px;
-            border-radius: 16px;
-            font-size: 14px;
-            line-height: 1.5;
-            word-break: break-word;
-            border: 1px solid rgba(255,255,255,0.06);
-        }
-
-        .section-card {
-            background: var(--card-dark);
-            border: 1px solid #1e293b;
-            border-radius: 14px;
-            padding: 12px;
-        }
-
-        .section-title {
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .link-item {
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 10px;
-            padding: 10px;
-            margin-top: 8px;
-        }
-
-        .link-url { font-size: 12px; color: var(--accent-blue); word-break: break-all; font-weight: 600; }
-        .link-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
-
-        /* Asistan Soru Paneli */
-        #geminiDrawer {
-            position: fixed;
-            left: 0; right: 0; bottom: -100%;
-            max-height: 82vh;
-            background: #0f172a;
-            border-top: 2px solid var(--accent-blue);
-            border-top-left-radius: 22px;
-            border-top-right-radius: 22px;
-            padding: 16px;
+        /* Karar Kartı (Güvenli / Şüpheli / Yüksek Risk) */
+        .verdict-card {
             display: flex;
             flex-direction: column;
             gap: 10px;
-            transition: bottom 0.25s ease;
-            z-index: 80;
-            box-shadow: 0 -12px 32px rgba(0,0,0,0.75);
+            white-space: normal;
         }
 
-        #geminiDrawer.open { bottom: 0; }
+        .verdict-banner {
+            padding: 13px 16px;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-align: center;
+        }
 
-        .context-pill {
-            background: #151e32;
+        .verdict-safe {
+            background: var(--success-green);
+            color: #052e16;
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.28);
+        }
+
+        .verdict-warn {
+            background: var(--warning-amber);
+            color: #1c1917;
+            box-shadow: 0 0 18px rgba(251, 146, 60, 0.28);
+        }
+
+        .verdict-danger {
+            background: var(--danger-red);
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.32);
+        }
+
+        .verdict-explanation {
+            background: #0f172a;
             border: 1px solid #334155;
             border-radius: 10px;
-            padding: 8px 10px;
-            font-size: 11px;
-            color: var(--text-muted);
-            word-break: break-all;
-        }
-
-        .quick-questions { display: flex; gap: 6px; flex-wrap: wrap; }
-
-        .chip-btn {
-            background: var(--card-light);
-            color: #e2e8f0;
-            border: 1px solid #334155;
-            border-radius: 999px;
-            padding: 6px 10px;
-            font-size: 11px;
-            cursor: pointer;
-        }
-
-        .ask-box { display: flex; gap: 8px; }
-
-        .ask-box input {
-            flex: 1;
-            background: var(--card-light);
-            border: 1px solid #334155;
-            border-radius: 10px;
-            padding: 10px 12px;
-            color: #fff;
+            padding: 12px 14px;
             font-size: 13px;
-        }
-
-        .gemini-answer {
-            background: #151e32;
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 12px;
-            padding: 12px;
-            font-size: 12.5px;
-            line-height: 1.5;
-            color: #e2e8f0;
-            overflow-y: auto;
-            max-height: 220px;
+            line-height: 1.55;
+            color: #f1f5f9;
             white-space: pre-line;
         }
 
-        .tag-danger { color: #f87171; }
-        .tag-warn { color: #fbbf24; }
-        .tag-safe { color: #34d399; }
+        .tech-details {
+            background: #0b1120;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
+
+        .tech-details summary {
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            user-select: none;
+        }
+
+        .tech-details summary:hover {
+            color: var(--accent-blue);
+        }
+
+        .tech-details-body {
+            margin-top: 9px;
+            padding-top: 9px;
+            border-top: 1px solid #1e293b;
+            font-size: 11.5px;
+            line-height: 1.55;
+            color: var(--text-muted);
+            white-space: pre-line;
+            word-break: break-word;
+        }
     </style>
 </head>
 <body>
 
     <div class="app-header">
-        <h1>💬 Mesajlar</h1>
-        <span class="badge-shield">🛡️ Scam Detector</span>
+        <h1>🛡️ Scam Detector</h1>
+        <span class="badge-shield">Sandbox + AI</span>
     </div>
 
     <div class="main-layout">
-        <!-- MANUEL MESAJ ANALİZ ALANI -->
         <div class="manual-box">
             <div class="manual-title">
-                <span>✍️ Manuel Mesaj / Link Analizi</span>
-                <span style="font-size:11px; color:var(--text-muted); font-weight:500;">Anlık Test Alanı</span>
+                <span>🔍 Mesaj / Link Güvenlik Analizi</span>
             </div>
 
-            <textarea id="manualMessageInput" class="manual-textarea" placeholder="Sunumda test etmek istediğin mesajı veya linki buraya yaz ya da yapıştır (ör. Hesabınız bloke oldu: http://sahte-banka.xyz/giris)"></textarea>
+            <textarea id="manualMessageInput" class="manual-textarea" placeholder="İncelemek istediğin mesajı veya bağlantıyı buraya yapıştır..."></textarea>
 
             <input type="text" id="manualQuestionInput" class="manual-question-input" placeholder="İsteğe bağlı özel soru (boş bırakırsan otomatik güvenlik analizi yapar)">
 
             <div class="btn-row">
-                <button class="btn-sm btn-gemini" id="scanManualLinkButton" onclick="scanManualLink()">🧪 Sandbox İncelemesi Başlat</button>
-                <button class="btn-sm btn-secondary" onclick="addManualToInbox()">+ Gelen Kutusuna Ekle</button>
+                <button class="btn-sm btn-primary" id="scanManualLinkButton" onclick="scanManualLink()">🧪 Sandbox İncelemesi Başlat</button>
                 <button class="btn-sm btn-secondary" onclick="clearManualBox()">Temizle</button>
             </div>
 
@@ -339,86 +256,14 @@
                 Yukarıdaki alana bir mesaj veya bağlantı yazıp "🧪 Sandbox İncelemesi Başlat" butonuna basabilirsin.
             </div>
         </div>
-
-        <!-- HAZIR GELEN KUTUSU -->
-        <div id="inboxScreen">
-            <div class="inbox-title" style="margin-bottom:8px;">📥 Hazır Mesaj Kutusu (Ayrı Link & Metin Analizi İçin Dokun)</div>
-
-            <div class="chat-row" onclick="openChat('Bankanız', 'Hesabınız askıya alınacaktır. İşleminizi tamamlamak için hemen tıklayın: https://guvenlik-bankasi.com/login ve http://ek-dogrulama-linki.xyz/b002')">
-                <div class="chat-avatar">🏦</div>
-                <div class="chat-preview-info">
-                    <div class="chat-sender-name"><span>Bankanız</span> <span class="chat-time">13:24</span></div>
-                    <div class="chat-snippet">Hesabınız askıya alınacaktır. İşleminizi tamamlamak için...</div>
-                </div>
-            </div>
-
-            <div class="chat-row" onclick="openChat('Bahis & Casino', 'Tebrikler! 5000 TL bonus hesabınıza tanımlandı. Hemen oyna: http://ibet-casino.com/bonus')">
-                <div class="chat-avatar">🎰</div>
-                <div class="chat-preview-info">
-                    <div class="chat-sender-name"><span>Bahis & Casino</span> <span class="chat-time">Dün</span></div>
-                    <div class="chat-snippet">Tebrikler! 5000 TL bonus hesabınıza tanımlandı...</div>
-                </div>
-            </div>
-
-            <div class="chat-row" onclick="openChat('Kargo Bildirimi', 'Paketiniz teslim edilemedi. Adres güncelleme için tıklayın: https://bit.ly/kargo-takip-99')">
-                <div class="chat-avatar">📦</div>
-                <div class="chat-preview-info">
-                    <div class="chat-sender-name"><span>Kargo Bildirimi</span> <span class="chat-time">Dün</span></div>
-                    <div class="chat-snippet">Paketiniz teslim edilemedi. Adres güncelleme...</div>
-                </div>
-            </div>
-
-            <div class="chat-row" onclick="openChat('Turkcell', 'Değerli müşterimiz, Nisan dönemi faturanız 340 TL olarak oluşturulmuştur. Detaylar resmi uygulamamızdadır.')">
-                <div class="chat-avatar">📱</div>
-                <div class="chat-preview-info">
-                    <div class="chat-sender-name"><span>Turkcell</span> <span class="chat-time">11:17</span></div>
-                    <div class="chat-snippet">Değerli müşterimiz, Nisan dönemi faturanız...</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- SOHBET İÇİ DETAY VE AYRI ANALİZ EKRANI -->
-    <div id="chatDetailScreen">
-        <div class="app-header">
-            <span onclick="closeChat()" style="cursor:pointer; font-weight:700; color:var(--accent-blue);">← Geri</span>
-            <h1 id="detailSenderTitle">Gönderen</h1>
-            <button class="btn-sm btn-gemini" onclick="openGeminiDrawer(currentMessage, null, 'Bu mesaj ve içindeki bağlantılar güvenli mi?')">
-                🔍 Mesajı İncele
-            </button>
-        </div>
-        <div class="chat-body" id="chatBodyContent"></div>
-    </div>
-
-    <!-- SOHBET İÇİ ANALİZ PANELİ -->
-    <div id="geminiDrawer">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b style="font-size:14px; color:var(--accent-blue);">🛡️ Scam Detector — Güvenlik Asistanı</b>
-            <button class="btn-sm btn-secondary" onclick="closeGeminiDrawer()">Kapat ✕</button>
-        </div>
-
-        <div class="context-pill" id="geminiContextBox">Bağlam yükleniyor...</div>
-
-        <div class="quick-questions">
-            <button class="chip-btn" onclick="askGemini('Bu link/mesaj neden dolandırıcı veya şüpheli olabilir?')">Neden şüpheli?</button>
-            <button class="chip-btn" onclick="askGemini('Bu bağlantıya tıklarsam ne tür risklerle karşılaşırım?')">Tıklarsam ne olur?</button>
-            <button class="chip-btn" onclick="askGemini('Şu an kullanıcı olarak ne yapmalıyım?')">Ne yapmalıyım?</button>
-        </div>
-
-        <div class="ask-box">
-            <input type="text" id="customQuestionInput" placeholder="Güvenlik hakkında özel bir soru sor...">
-            <button class="btn-sm btn-gemini" onclick="askGemini()">Sor</button>
-        </div>
-
-        <div class="gemini-answer" id="geminiAnswerBox">
-            Bir soru seçin veya yazın; seçili mesaj ya da bağlantı yapay zeka ile analiz edilsin.
-        </div>
     </div>
 
     <script>
-        let currentSender = "";
-        let currentMessage = "";
-        let currentSelectedLink = null;
+        const RENDER_SCANNER_URL = "https://scam-detector-scanner.onrender.com";
+
+        const SHORT_FORMAT_PROMPT =
+            " Yanıtın ilk satırına SADECE şu etiketlerden birini yaz: [GÜVENLİ], [ŞÜPHELİ] veya [YÜKSEK RİSK]. " +
+            "Hemen alt satırda kullanıcı için en fazla 3 kısa ve net cümleyle gerekçe ile önerini yaz; uzun listeler ve başlıklar kullanma.";
 
         function extractLinks(text) {
             const matches = text.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi) || [];
@@ -493,29 +338,117 @@
             return { url, level, reasons };
         }
 
-        function buildFallbackAnswer(msgText, linkUrl, question) {
+        function buildFallbackAnswer(msgText, linkUrl) {
             const links = extractLinks(msgText || "");
             const targetLink = linkUrl || (links.length > 0 ? links[0] : null);
             const linkInfo = targetLink ? analyzeSingleLink(targetLink) : null;
             const msgInfo = analyzeMessageText(msgText || "");
-            const isRisky = (linkInfo && linkInfo.level !== "safe") || msgInfo.isRisky;
+            const isDanger = (linkInfo && linkInfo.level === "danger") || msgInfo.isRisky;
+            const isWarn = !isDanger && linkInfo && linkInfo.level === "warn";
 
-            return [
-                `1. Risk Durumu: ${isRisky ? "Şüpheli / Yüksek Risk" : "Düşük Risk"}`,
-                `2. Gerekçe: ${
-                    targetLink
-                        ? `"${targetLink}" bağlantısı için tespitler: ${linkInfo.reasons.join(", ")}. ${msgInfo.isRisky ? "Metin unsurları: " + msgInfo.flags.join(", ") + "." : ""}`
-                        : msgInfo.isRisky
-                            ? `Mesajda şu risk unsurları öne çıkıyor: ${msgInfo.flags.join(", ")}.`
-                            : "Mesaj içeriğinde belirgin oltalama veya sahte yönlendirme işareti görünmüyor."
-                }`,
-                `3. Öneri: ${
-                    isRisky
-                        ? "Bağlantıya tıklamayın, kişisel/banka bilgisi paylaşmayın ve göndereni engelleyin."
-                        : "Yine de emin olamadığınız durumlarda resmi uygulama veya müşteri hattı üzerinden doğrulama yapın."
-                }`,
-                `(Soru: "${question}")`
-            ].join("\n");
+            const tag = isDanger ? "[YÜKSEK RİSK]" : isWarn ? "[ŞÜPHELİ]" : "[GÜVENLİ]";
+            const summary = targetLink
+                ? `"${targetLink}" bağlantısı için tespitler: ${linkInfo.reasons.join(", ")}.${msgInfo.isRisky ? " Metin unsurları: " + msgInfo.flags.join(", ") + "." : ""}`
+                : msgInfo.isRisky
+                    ? `Mesajda şu risk unsurları öne çıkıyor: ${msgInfo.flags.join(", ")}.`
+                    : "Mesaj içeriğinde belirgin oltalama veya sahte yönlendirme işareti görünmüyor.";
+            const advice = (isDanger || isWarn)
+                ? "Bağlantıya tıklamayın, kişisel/banka bilgisi paylaşmayın ve göndereni engelleyin."
+                : "Yine de emin olamadığınız durumlarda resmi uygulama veya müşteri hattı üzerinden doğrulama yapın.";
+
+            return `${tag}\n${summary}\n${advice}`;
+        }
+
+        function parseVerdict(rawText) {
+            const text = String(rawText || "").trim();
+            const tagMatch = text.match(/^\s*\*{0,2}\[([^\]]+)\]\*{0,2}\s*/);
+
+            if (tagMatch) {
+                const tag = tagMatch[1].toLocaleUpperCase("tr-TR").trim();
+                const cleanText = text.slice(tagMatch[0].length).trim() || text;
+
+                if (tag.includes("GÜVENLİ") && !tag.includes("DEĞİL")) {
+                    return { level: "safe", label: "✅ GÜVENLİ", explanation: cleanText };
+                }
+                if (tag.includes("DÜŞÜK RİSK")) {
+                    return { level: "safe", label: "✅ GÜVENLİ", explanation: cleanText };
+                }
+                if (tag.includes("YÜKSEK") || tag.includes("TEHLİKE")) {
+                    return { level: "danger", label: "🚨 YÜKSEK RİSK", explanation: cleanText };
+                }
+                return { level: "warn", label: "⚠️ ŞÜPHELİ / RİSKLİ", explanation: cleanText };
+            }
+
+            const firstLine = (text.split("\n")[0] || "").toLocaleLowerCase("tr-TR");
+            const lower = text.toLocaleLowerCase("tr-TR");
+
+            if (
+                firstLine.includes("yüksek risk") ||
+                firstLine.includes("tehlikeli") ||
+                lower.includes("yüksek risk") ||
+                lower.includes("güvenli değil")
+            ) {
+                return { level: "danger", label: "🚨 YÜKSEK RİSK", explanation: text };
+            }
+
+            if (
+                firstLine.includes("düşük risk") ||
+                (firstLine.includes("güvenli") && !firstLine.includes("güvensiz")) ||
+                (lower.includes("düşük risk") && !lower.includes("şüpheli"))
+            ) {
+                return { level: "safe", label: "✅ GÜVENLİ", explanation: text };
+            }
+
+            return { level: "warn", label: "⚠️ ŞÜPHELİ / RİSKLİ", explanation: text };
+        }
+
+        function renderVerdictCard({ level, label, explanation, techLines = null, reportUrl = null }) {
+            const box = document.getElementById("manualResultBox");
+            box.replaceChildren();
+
+            const card = document.createElement("div");
+            card.className = "verdict-card";
+
+            const banner = document.createElement("div");
+            banner.className = "verdict-banner verdict-" + level;
+            banner.textContent = label;
+            card.appendChild(banner);
+
+            const expBox = document.createElement("div");
+            expBox.className = "verdict-explanation";
+            expBox.textContent = explanation;
+            card.appendChild(expBox);
+
+            if (techLines && techLines.length > 0) {
+                const details = document.createElement("details");
+                details.className = "tech-details";
+
+                const summary = document.createElement("summary");
+                summary.textContent = "⚙️ Teknik Sandbox Detaylarını Göster";
+                details.appendChild(summary);
+
+                const body = document.createElement("div");
+                body.className = "tech-details-body";
+                body.textContent = techLines.join("\n");
+
+                if (reportUrl) {
+                    const linkWrap = document.createElement("div");
+                    linkWrap.style.marginTop = "10px";
+                    const link = document.createElement("a");
+                    link.href = reportUrl;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.textContent = "İncelenen sayfayı yeni sekmede aç ↗";
+                    link.style.color = "var(--accent-blue)";
+                    linkWrap.appendChild(link);
+                    body.appendChild(linkWrap);
+                }
+
+                details.appendChild(body);
+                card.appendChild(details);
+            }
+
+            box.appendChild(card);
         }
 
         async function callGeminiBackend(messageText, selectedLink, question, scanResult = null) {
@@ -531,27 +464,12 @@
             return data.answer;
         }
 
-        const RENDER_SCANNER_URL = "https://scam-detector-scanner.onrender.com";
-
-        function showManualScanMessage(message, reportUrl) {
+        function showManualScanMessage(message) {
             const box = document.getElementById("manualResultBox");
             box.replaceChildren();
-
             const messageNode = document.createElement("div");
             messageNode.textContent = message;
             box.appendChild(messageNode);
-
-            if (reportUrl) {
-                const link = document.createElement("a");
-                link.href = reportUrl;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.textContent = "İncelenen sayfayı yeni sekmede aç";
-                link.style.display = "inline-block";
-                link.style.marginTop = "9px";
-                link.style.color = "var(--accent-blue)";
-                box.appendChild(link);
-            }
         }
 
         function normalizeScanUrl(rawUrl) {
@@ -584,20 +502,19 @@
 
             if (links.length === 0) {
                 const originalText = button.textContent;
-                const question = customQ || "Bu mesaj güvenli mi, dolandırıcılık riski nedir?";
+                const question = (customQ || "Bu mesaj güvenli mi, dolandırıcılık riski nedir?") + SHORT_FORMAT_PROMPT;
                 button.disabled = true;
                 button.textContent = "⏳ Mesaj analiz ediliyor...";
-                showManualScanMessage("Bağlantı bulunamadı, mesaj metni doğrudan DeepSeek ile analiz ediliyor...");
+                showManualScanMessage("Bağlantı bulunamadı, mesaj metni DeepSeek ile analiz ediliyor...");
 
                 try {
                     const aiAnswer = await callGeminiBackend(input, null, question);
-                    showManualScanMessage(aiAnswer);
+                    renderVerdictCard(parseVerdict(aiAnswer));
                 } catch (e) {
                     console.error("DeepSeek API hatası:", e);
-                    showManualScanMessage(
-                        "⚠️ [Yedek Yerel Analiz - API Hatası: " + e.message + "]\n\n" +
-                        buildFallbackAnswer(input, null, question)
-                    );
+                    const fallback = parseVerdict(buildFallbackAnswer(input, null));
+                    fallback.explanation = "(Yedek yerel analiz — API hatası: " + e.message + ")\n\n" + fallback.explanation;
+                    renderVerdictCard(fallback);
                 } finally {
                     button.disabled = false;
                     button.textContent = originalText;
@@ -637,8 +554,7 @@
 
                 const page = data.page || {};
                 const signals = data.signals || {};
-                const lines = [
-                    "✅ Uzak tarayıcı incelemesi tamamlandı.",
+                const techLines = [
                     "Gönderilen bağlantı: " + (data.submittedUrl || scanUrl),
                     "Son açılan adres: " + (page.finalUrl || "Belirlenemedi"),
                     "Sayfa başlığı: " + (page.title || "Bulunamadı"),
@@ -651,29 +567,31 @@
                     "Parola alanı bulundu: " + (signals.passwordField ? "Evet" : "Hayır"),
                     "Harici iframe sayısı: " + (signals.externalIframeCount ?? 0),
                     "Harici JavaScript sayısı: " + (signals.externalScriptCount ?? 0),
-                    "Sayfa metni: " + (page.textPreview || "Alınamadı"),
-                    "Önemli: Teknik gözlemler tek başına güvenlik hükmü değildir."
+                    "Sayfa metni özeti: " + (page.textPreview || "Alınamadı")
                 ];
+                const finalReportUrl = page.finalUrl && /^https?:\/\//i.test(page.finalUrl) ? page.finalUrl : null;
 
-                showManualScanMessage(lines.join("\n") + "\n\n⏳ DeepSeek teknik bulguları değerlendiriyor...");
+                showManualScanMessage("✅ Sandbox taraması tamamlandı. DeepSeek sonucu özetliyor...");
 
                 try {
-                    const aiAnswer = await callGeminiBackend(
-                        input,
-                        scanUrl,
-                        customQ || "Bu bağlantıyı Playwright teknik tarama sonuçlarıyla birlikte değerlendir.",
-                        data
-                    );
-                    lines.push("", "========== DEEPSEEK GÜVENLİK DEĞERLENDİRMESİ ==========", aiAnswer);
+                    const aiQuestion = (customQ || "Bu bağlantıyı Playwright teknik tarama sonuçlarıyla birlikte değerlendir.") + SHORT_FORMAT_PROMPT;
+                    const aiAnswer = await callGeminiBackend(input, scanUrl, aiQuestion, data);
+                    const verdict = parseVerdict(aiAnswer);
+                    renderVerdictCard({
+                        ...verdict,
+                        techLines,
+                        reportUrl: finalReportUrl
+                    });
                 } catch (aiError) {
                     console.error("DeepSeek analiz hatası:", aiError);
-                    lines.push("", "⚠️ DeepSeek değerlendirmesi yapılamadı: " + aiError.message);
+                    const fallback = parseVerdict(buildFallbackAnswer(input, scanUrl));
+                    renderVerdictCard({
+                        ...fallback,
+                        explanation: "⚠️ DeepSeek yanıt veremedi (" + aiError.message + "). Yerel özet:\n\n" + fallback.explanation,
+                        techLines,
+                        reportUrl: finalReportUrl
+                    });
                 }
-
-                showManualScanMessage(
-                    lines.join("\n"),
-                    page.finalUrl && /^https?:\/\//i.test(page.finalUrl) ? page.finalUrl : null
-                );
             } catch (error) {
                 console.error("Render izole link tarama hatası:", error);
                 showManualScanMessage("⚠️ İzole tarama yapılamadı: " + error.message);
@@ -683,125 +601,10 @@
             }
         }
 
-        function addManualToInbox() {
-            const val = document.getElementById("manualMessageInput").value.trim();
-            if (!val) return alert("Lütfen önce bir mesaj veya bağlantı yazın.");
-
-            const inbox = document.getElementById("inboxScreen");
-            const row = document.createElement("div");
-            row.className = "chat-row";
-            row.onclick = () => openChat("Manuel Test Mesajı", val);
-            row.innerHTML = `
-                <div class="chat-avatar">📩</div>
-                <div class="chat-preview-info">
-                    <div class="chat-sender-name"><span>Manuel Test Mesajı</span> <span class="chat-time">Şimdi</span></div>
-                    <div class="chat-snippet">${val}</div>
-                </div>
-            `;
-            inbox.insertBefore(row, inbox.children[1] || null);
-            openChat("Manuel Test Mesajı", val);
-        }
-
         function clearManualBox() {
             document.getElementById("manualMessageInput").value = "";
             document.getElementById("manualQuestionInput").value = "";
-            document.getElementById("manualResultBox").innerText = "Yukarıdaki alana bir mesaj veya bağlantı yazıp \"🧪 Sandbox İncelemesi Başlat\" butonuna basabilirsin.";
-        }
-
-        function openChat(sender, text) {
-            currentSender = sender;
-            currentMessage = text;
-            currentSelectedLink = null;
-
-            const msgAnalysis = analyzeMessageText(text);
-            const links = extractLinks(text);
-            const body = document.getElementById("chatBodyContent");
-
-            document.getElementById("detailSenderTitle").innerText = sender;
-
-            let linksHtml = links.length === 0
-                ? `<p style="font-size:12px; color:var(--text-muted);">Bu mesajda ayrı bir bağlantı (URL) bulunamadı.</p>`
-                : links.map(url => {
-                    const info = analyzeSingleLink(url);
-                    const statusClass = info.level === "danger" ? "tag-danger" : info.level === "warn" ? "tag-warn" : "tag-safe";
-                    const statusText = info.level === "danger" ? "🚨 Yüksek Risk" : info.level === "warn" ? "⚠️ Dikkat" : "✅ Düşük Risk";
-                    const safeUrl = url.replace(/'/g, "\\'");
-                    return `
-                        <div class="link-item">
-                            <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
-                                <span class="link-url">${url}</span>
-                                <b class="${statusClass}" style="font-size:11px; white-space:nowrap;">${statusText}</b>
-                            </div>
-                            <div class="link-meta">${info.reasons.join(" • ")}</div>
-                            <div class="btn-row">
-                                <button class="btn-sm btn-gemini" onclick="openGeminiDrawer(currentMessage, '${safeUrl}', 'Bu bağlantıyı ayrıntılı incele: güvenli mi, dolandırıcılık riski var mı?')">
-                                    🔗 Bu Bağlantıyı İncele
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join("");
-
-            const msgStatusHtml = msgAnalysis.isRisky
-                ? `<span class="tag-danger">🚨 Şüpheli Metin</span><div class="link-meta">${msgAnalysis.flags.join(" • ")}</div>`
-                : `<span class="tag-safe">✅ Metin Güvenli Görünüyor</span><div class="link-meta">Belirgin manipülasyon veya oltalama ifadesi tespit edilmedi.</div>`;
-
-            body.innerHTML = `
-                <div class="message-bubble">${text}</div>
-                <div class="section-card">
-                    <div class="section-title"><span>📝 1. Mesaj Metni İncelemesi</span></div>
-                    <div style="font-size:12px;">${msgStatusHtml}</div>
-                    <div class="btn-row">
-                        <button class="btn-sm btn-gemini" onclick="openGeminiDrawer(currentMessage, null, 'Bu mesaj metninin üslubu, aciliyet baskısı ve dolandırıcılık ihtimali nedir?')">
-                            📝 Metni İncele
-                        </button>
-                    </div>
-                </div>
-                <div class="section-card">
-                    <div class="section-title"><span>🔗 2. Mesajdaki Linkler (${links.length})</span></div>
-                    ${linksHtml}
-                </div>
-            `;
-
-            document.getElementById("chatDetailScreen").classList.add("active");
-        }
-
-        function closeChat() {
-            closeGeminiDrawer();
-            document.getElementById("chatDetailScreen").classList.remove("active");
-        }
-
-        function openGeminiDrawer(msgText, linkUrl, defaultQuestion) {
-            currentMessage = msgText;
-            currentSelectedLink = linkUrl;
-
-            document.getElementById("geminiContextBox").innerHTML =
-                `<b>Mesaj:</b> ${msgText || "-"}` +
-                (linkUrl ? `<br><b>Seçili Link:</b> <span style="color:var(--accent-blue)">${linkUrl}</span>` : `<br><b>Odak:</b> Tüm mesaj`);
-
-            document.getElementById("geminiDrawer").classList.add("open");
-            if (defaultQuestion) askGemini(defaultQuestion);
-        }
-
-        function closeGeminiDrawer() {
-            document.getElementById("geminiDrawer").classList.remove("open");
-        }
-
-        async function askGemini(presetQuestion) {
-            const inputEl = document.getElementById("customQuestionInput");
-            const question = (presetQuestion || inputEl.value || "Bu mesaj ve bağlantı güvenli mi?").trim();
-            if (!presetQuestion) inputEl.value = "";
-
-            const answerBox = document.getElementById("geminiAnswerBox");
-            answerBox.innerText = "Asistan analiz ediyor...";
-
-            try {
-                answerBox.innerText = await callGeminiBackend(currentMessage, currentSelectedLink, question);
-            } catch (e) {
-                console.error("DeepSeek API hatası:", e);
-                answerBox.innerText = "⚠️ [Yedek Yerel Analiz - API Hatası: " + e.message + "]\n\n" +
-                    buildFallbackAnswer(currentMessage, currentSelectedLink, question);
-            }
+            showManualScanMessage("Yukarıdaki alana bir mesaj veya bağlantı yazıp \"🧪 Sandbox İncelemesi Başlat\" butonuna basabilirsin.");
         }
     </script>
 </body>
