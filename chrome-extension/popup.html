@@ -12,7 +12,7 @@
       <div class="logo">🛡️</div>
       <div>
         <h1>Scam Detector</h1>
-        <p>Sayfa bağlantı denetimi</p>
+        <p>URL ön kontrolü + izole sayfa incelemesi</p>
       </div>
     </header>
 
@@ -26,11 +26,14 @@
     <div id="status" class="status" role="status">Taramayı başlatmak için butona bas.</div>
 
     <section id="summary" class="summary hidden">
-      <div class="stat"><strong id="total-count">0</strong><span>Taranan</span></div>
-      <div class="stat safe"><strong id="safe-count">0</strong><span>Düşük risk</span></div>
+      <div class="stat"><strong id="total-count">0</strong><span>Link</span></div>
+      <div class="stat safe"><strong id="safe-count">0</strong><span>Az sinyal</span></div>
+      <div class="stat review"><strong id="review-count">0</strong><span>Belirsiz</span></div>
       <div class="stat suspicious"><strong id="suspicious-count">0</strong><span>Şüpheli</span></div>
       <div class="stat danger"><strong id="danger-count">0</strong><span>Yüksek risk</span></div>
     </section>
+    <div class="scan-metric">Playwright ile derinlemesine incelenen: <strong id="deep-count">0</strong></div>
+    <p class="coverage-note">Toplam bağlantıların tamamı cihazda URL ön kontrolünden geçer. Sunucu tarafında en fazla 4 temsilî bağlantı açılır; diğer bağlantılar derinlemesine incelenmiş sayılmaz.</p>
 
     <section id="results-section" class="results-section hidden">
       <div class="section-heading">
@@ -40,10 +43,11 @@
       <div id="results" class="results"></div>
     </section>
 
-    <div id="empty-state" class="empty-state hidden">⚠️ Şüpheli işaret bulunamadı. Bu, bağlantıların kesin güvenli olduğu anlamına gelmez.</div>
-    <footer>Bu sürüm URL ve bağlantı işaretlerine dayalı ön kontroldür; kesin zararlı yazılım tespiti veya alan adı itibar sorgusu yapmaz.</footer>
+    <div id="empty-state" class="empty-state hidden">⚠️ İncelenen bağlantılarda belirgin risk sinyali bulunmadı. Uzak inceleme yalnızca seçilen bağlantılarda yapılır; bu sonuç güvenlik garantisi değildir.</div>
+    <footer>Tüm bağlantılara yerel ön kontrol uygulanır; en fazla 4 temsilî bağlantı Render üzerinde Playwright ile açılır ve DeepSeek tarafından değerlendirilir. Kesin güvenlik garantisi değildir.</footer>
   </main>
   <script src="analyzer.js"></script>
+  <script src="selection.js"></script>
   <script src="backend.js"></script>
   <script src="popup.js"></script>
 </body>

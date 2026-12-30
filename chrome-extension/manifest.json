@@ -1,10 +1,28 @@
 {
   "manifest_version": 3,
   "name": "Scam Detector - Link Tarayıcı",
-  "version": "1.1.0",
-  "description": "Açık web sayfasındaki bağlantıları tarar ve şüpheli görünenleri listeler.",
-  "permissions": ["activeTab"],
-  "host_permissions": ["https://scam-detector-maun.vercel.app/*"],
-  "action": {"default_title": "Scam Detector", "default_popup": "popup.html"},
-  "content_scripts": [{"matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle"}]
+  "version": "1.2.1",
+  "description": "Açık sayfadaki bağlantıları ön kontrolden geçirir; seçilen bağlantıları Playwright ve DeepSeek ile sunucuda inceler.",
+  "permissions": [
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://scam-detector-maun.vercel.app/*"
+  ],
+  "action": {
+    "default_title": "Scam Detector",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }

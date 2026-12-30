@@ -1,8 +1,12 @@
 {
   "name": "Scam-Detector",
-  "version": "1.0.0",
+  "version": "1.2.1",
   "type": "module",
   "engines": {
     "node": "26.x"
+  },
+  "scripts": {
+    "test": "node tests/analyzer.test.cjs && node tests/selection.test.cjs && node tests/extension-api.test.mjs",
+    "test:scanner-security": "node tests/scanner-security.test.mjs"
   }
 }

@@ -1,32 +1,22 @@
-# Scam Detector – Chrome / Edge Extension 1.1.0
+# Scam Detector - Chrome / Edge eklentisi v1.2.1
 
 ## Kurulum
-1. ZIP dosyasını çıkartın.
-2. Chrome: `chrome://extensions`, Edge: `edge://extensions` sayfasını açın.
-3. Geliştirici modunu açın.
-4. `chrome-extension` klasörünü **Paketlenmemiş öğe yükle / Açılmışı yükle** ile seçin.
+1. ZIP dosyasını çıkarın.
+2. Chrome için `chrome://extensions`, Edge için `edge://extensions` sayfasını açın.
+3. Geliştirici modunu etkinleştirin.
+4. Paketlenmemiş öğe yükle / Açılmışı yükle ile `chrome-extension` klasörünü seçin.
 
-## Çalışma şekli
-- Açık sekmedeki HTTP/HTTPS bağlantılarını toplar ve tekrarları ayıklar.
-- `analyzer.js` ile URL işaretlerine dayalı yerel ön kontrol yapar.
-- Yerel ön kontrolde işaretlenen en fazla 30 adayı, DeepSeek anahtarını tarayıcıya koymadan Vercel API uç noktasına gönderir.
-- DeepSeek sonucu yerel bulgularla birlikte gösterilir. Sunucuya erişilemezse yerel sonuçlar korunur.
-- DeepSeek veya yerel ön kontrol sonucu kesin güvenlik garantisi değildir.
+## Tarama nasıl çalışır?
+- Açık sekmedeki HTTP/HTTPS bağlantıları toplanır ve tekrarları ayıklanır (en fazla 2.500).
+- Bütün bağlantılar cihazda çalışan hafif URL ön analizinden geçer.
+- Gizli oturum/erişim parametresi, e-posta veya telefon benzeri kişisel bilgi taşıyabilecek URL'ler uzak tarayıcıya gönderilmez.
+- Yerel risk sinyallerine göre ve alan adı çeşitliliği gözetilerek en fazla 4 temsilî bağlantı Vercel API üzerinden Render Playwright servisine gönderilir.
+- Playwright sayfayı yeni, çerezsiz bir tarayıcı bağlamında açar; yönlendirme, form, parola/OTP/ödeme alanı, marka uyumsuzluğu ve ilgili görünür metin sinyallerini toplar.
+- Sınırlı teknik bulgular DeepSeek'e gönderilir ve sonuçlar eklentiye döner.
 
-## Backend ayarı zorunludur
-Bu eklentinin DeepSeek bağlantısı için backend deposundaki `api/extension-analyze.js` dosyasının Vercel'e deploy edilmiş olması gerekir.
-
-Vercel Project → Settings → Environment Variables bölümüne:
-- `DEEPSEEK_API_KEY`: mevcut DeepSeek API anahtarı
-- `ALLOWED_EXTENSION_ORIGINS`: eklentinin `chrome-extension://...` kökeni
-
-Eklenti kökenini görmek için `edge://extensions` veya `chrome://extensions` sayfasında Scam Detector kartındaki **Ayrıntılar** bölümünü açın. Kimlik (ID) değerini şu biçimde yazın:
-`chrome-extension://EKLENTI_KIMLIGI`
-
-Kimlik değeri Chrome ve Edge'de farklı olabilir. İkisini de kullanacaksanız virgülle ayırın. Ortam değişkenini kaydettikten sonra Vercel'i yeniden deploy edin.
-
-## Sınırlar
-- DeepSeek'e tüm sayfa bağlantıları değil, yerel ön kontrolde risk sinyali bulunan en fazla 30 aday gönderilir. Bu maliyet ve veri aktarımını sınırlar; yerel ön kontrolün kaçırdığı bağlantılar DeepSeek'e gitmez.
-- Bu özellik alan adı itibarı, WHOIS yaşı veya canlı zararlı yazılım veritabanı sorgusu yapmaz.
-- URLScan / Playwright ile gerçek sayfa taraması bu sürümde otomatik tetiklenmez; ayrı tarama servisinin güvenli, kullanıcı onaylı akışına bağlanması sonraki adımdır.
-- Gizli token veya oturum bilgisi içeren URL'leri taramayın.
+## Önemli sınırlamalar
+- Bu sürüm sayfadaki her bağlantıyı uzaktan açmaz; en fazla 4 temsilî bağlantı derinlemesine incelenir. Binlerce bağlantının tamamını tek taramada açmak kaynak, süre ve kötüye kullanım açısından uygun değildir.
+- Bağlantı sayısının büyük olması, hepsinin güvenli olduğu anlamına gelmez. Derin taranmayan bağlantılar yalnızca yerel ön analizden geçmiş olur.
+- CAPTCHA, oturum gereksinimi, bot koruması, ağır JavaScript veya sunucu zaman aşımı nedeniyle sayfalar incelenemeyebilir. İncelenemeyen bağlantı güvenli sayılmaz; ek inceleme gerekir.
+- Form değerleri, çerezler ve açık tarayıcı oturumu kopyalanmaz. Tarayıcı formları doldurmaz, göndermez ve dosya indirmelerini kabul etmez.
+- Bu araç antivirüs veya tam kapsamlı zararlı yazılım sandbox'ı değildir; kesin güvenlik garantisi vermez.

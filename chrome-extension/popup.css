@@ -1,6 +1,6 @@
 :root { color-scheme: dark; font-family: Arial, sans-serif; }
 * { box-sizing: border-box; }
-body { width: 390px; min-height: 420px; margin: 0; background: #111827; color: #e5e7eb; }
+body { width: 430px; min-height: 440px; margin: 0; background: #111827; color: #e5e7eb; }
 .app { padding: 17px; }
 .header { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; }
 .logo { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #1e3a5f; font-size: 23px; }
@@ -12,25 +12,35 @@ h1 { margin: 0; font-size: 17px; }
 .page-host { margin-top: 4px; color: #9ca3af; font-size: 11px; overflow-wrap: anywhere; }
 .scan-button { width: 100%; margin: 13px 0 9px; padding: 12px; border: 0; border-radius: 9px; background: #0ea5e9; color: #061321; font-size: 13px; font-weight: 700; cursor: pointer; }
 .scan-button:disabled { opacity: .6; cursor: wait; }
-.status { min-height: 17px; color: #aeb9c8; font-size: 11px; line-height: 1.45; }
-.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 13px; }
-.stat { padding: 9px 4px; border: 1px solid #293548; border-radius: 8px; text-align: center; background: #182233; }
-.stat strong { display: block; font-size: 19px; }
+.status { min-height: 17px; color: #aeb9c8; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
+.stat { padding: 8px 2px; border: 1px solid #293548; border-radius: 8px; text-align: center; background: #182233; }
+.stat strong { display: block; font-size: 18px; }
 .stat span { display: block; margin-top: 3px; color: #9ca3af; font-size: 9px; }
-.stat.safe strong { color: #86efac; }.stat.suspicious strong { color: #fbbf24; }.stat.danger strong { color: #f87171; }
+.stat.safe strong { color: #86efac; }
+.stat.review strong { color: #93c5fd; }
+.stat.suspicious strong { color: #fbbf24; }
+.stat.danger strong { color: #f87171; }
+.scan-metric { margin-top: 7px; color: #93c5fd; font-size: 10px; }
+.scan-metric strong { color: #dbeafe; }
+.coverage-note { margin: 5px 0 0; color: #94a3b8; font-size: 9px; line-height: 1.45; }
 .results-section { margin-top: 16px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 h2 { margin: 0; font-size: 13px; }
 .count-pill { padding: 3px 8px; border-radius: 20px; background: #374151; color: #e5e7eb; font-size: 10px; }
-.results { display: grid; gap: 8px; max-height: 270px; overflow: auto; }
-.result { padding: 10px; border: 1px solid #374151; border-left: 3px solid #fbbf24; border-radius: 8px; background: #1b2637; }
+.results { display: grid; gap: 8px; max-height: 290px; overflow: auto; }
+.result { padding: 10px; border: 1px solid #374151; border-left: 3px solid #60a5fa; border-radius: 8px; background: #1b2637; }
+.result.review { border-left-color: #60a5fa; }
+.result.suspicious { border-left-color: #fbbf24; }
 .result.danger { border-left-color: #f87171; }
 .result-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .result-host { min-width: 0; overflow: hidden; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.badge { flex: none; padding: 3px 6px; border-radius: 5px; background: #59451b; color: #fcd34d; font-size: 9px; }
+.badge { flex: none; padding: 3px 6px; border-radius: 5px; background: #263e5c; color: #bfdbfe; font-size: 9px; }
+.suspicious .badge { background: #59451b; color: #fcd34d; }
 .danger .badge { background: #54252b; color: #fca5a5; }
-.result-url { margin-top: 5px; color: #9ca3af; font-size: 10px; overflow-wrap: anywhere; }
-.reason { margin: 7px 0 0; color: #d1d5db; font-size: 10px; line-height: 1.45; }
+.result-url { margin-top: 6px; color: #a5b4fc; font-size: 10px; overflow-wrap: anywhere; }
+.reason { margin: 7px 0 0; color: #d1d5db; font-size: 10px; line-height: 1.5; }
+.result-meta { margin-top: 6px; color: #86efac; font-size: 9px; }
 .empty-state { margin-top: 14px; padding: 12px; border: 1px solid #36533f; border-radius: 8px; background: #172b22; color: #bbf7d0; font-size: 11px; line-height: 1.5; }
 footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #273449; color: #7f8b9c; font-size: 9px; line-height: 1.5; }
 .hidden { display: none; }

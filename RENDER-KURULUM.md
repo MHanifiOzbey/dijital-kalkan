@@ -1,50 +1,32 @@
-# Scam Detector – Render Playwright tarayıcısı
+# Render Playwright tarayıcısı – v1.2.1
 
-Bu sürüm mevcut Vercel arayüzünü korur ve **Linki İzole Ortamda İncele** özelliğini Render üzerinde çalışan Playwright servisine bağlar. Gemini mesaj analizi (`api/gemini.js`) değiştirilmemiştir.
+Bu servis Chrome/Edge eklentisinden gelen seçilmiş bağlantıları sunucu tarafında, geçici Playwright tarayıcı bağlamlarında açar. Kullanıcının bilgisayarında sürekli çalışan bir süreç gerekmez.
 
-## Render ayarları
+## Render Web Service ayarları
 
-- Service type: Web Service
-- Runtime: Docker
 - Root Directory: `render-scanner`
+- Runtime: Docker
 - Dockerfile Path: `Dockerfile`
-- Instance: Free (512 MB RAM sınırı; Chromium her sitede çalışmayabilir)
 - Health Check Path: `/health`
-- Environment: `ALLOWED_ORIGINS=https://scam-detector-maun.vercel.app`
+- `ALLOWED_ORIGINS`: `https://scam-detector-maun.vercel.app` (mevcut değer korunmalı)
+- `SCANNER_SHARED_SECRET`: Vercel'deki `RENDER_SCANNER_TOKEN` ile birebir aynı, en az 32 karakterlik rastgele gizli değer.
 
-Render servisinin canlı adresi şu an:
+`SCANNER_SHARED_SECRET` GitHub'a veya kaynak koda yazılmaz. Render → Environment bölümüne eklenir.
 
-`https://Scam-Detector-scanner.onrender.com`
+## Uç noktalar
 
-Ana `index.html` dosyasında `RENDER_SCANNER_URL` bu adrese ayarlanmıştır. Vercel GitHub entegrasyonu ile yeni commit otomatik yayınlanır.
+- `GET /health`: Servisin ayakta olduğunu bildirir.
+- `POST /api/scan`: Mevcut web sitesinin tek bağlantı taraması; geriye dönük uyumluluk için korunmuştur.
+- `POST /api/extension-scan-batch`: Yalnızca Vercel backend'inin `x-scanner-token` başlığıyla çağırabileceği özel toplu tarama ucu. Tek istekte en fazla 4 URL kabul eder.
 
-## Bu sürümdeki güvenlik önlemleri
+## Tarama sınırları
 
-- Yalnızca HTTP/HTTPS, standart portlar; URL kullanıcı adı/parolası ve gizli token olabilecek sorgu parametreleri reddedilir.
-- IP literal, localhost, yerel/ayrılmış alan adları ve özel/yerel/rezerve IP'lere çözümlenen DNS kayıtları reddedilir.
-- İlk URL yanında sayfa alt istekleri de istek öncesinde DNS kontrolünden geçirilir.
-- Service worker, indirme, açılır pencere, WebSocket, medya ve font istekleri kapatılır/engellenir.
-- Tarama başına istek ve yönlendirme sayısı sınırlıdır; DNS, navigasyon ve toplam tarama zaman aşımı vardır.
-- Tek tarama eşzamanlı çalışır; IP başına 10 dakikada en fazla 3 tarama kabul edilir.
-- Form alanlarının değerleri okunmaz; yalnızca form sayısı ve parola alanı varlığı ölçülür.
-- Sonuçlar diske kaydedilmez.
+Her URL için yeni bir tarayıcı context'i oluşturulur. Çerez/kullanıcı oturumu aktarılmaz. Sayfa JavaScript'i çalıştırılabilir; ancak açılır pencereler kapatılır, indirmeler kabul edilmez, service worker ve WebSocket bağlantıları engellenir. Resim/medya/font/object istekleri ve standart dışı portlar engellenir. WebRTC API yüzeyi de en iyi gayretle devre dışı bırakılır. Sayfa isteği sayısı, yönlendirme sayısı ve süre sınırlıdır.
 
-## Deploy
+Tarayıcı form alanlarına veri girmez, butonlara basmaz ve formları göndermez. Form değerlerini okumaz. Yalnızca görünür sayfa metninden sınırlı, ilgili birkaç kanıt parçası çıkarır; e-posta, uzun numara, IBAN benzeri değerler ve URL'ler maskelenir.
 
-1. `render-scanner/server.js` ve `index.html` değişikliklerini Render servisine bağlı GitHub deposuna commit edin.
-2. Render otomatik deploy etmiyorsa Manual Deploy → Deploy latest commit seçin.
-3. `https://Scam-Detector-scanner.onrender.com/health` adresinde `ok: true` yanıtını doğrulayın.
-4. Vercel deployment tamamlanınca canlı sitede genel ve zararsız bir test URL'si ile tarama yapın.
+## Güvenlik sınırı
 
-## Önemli güvenlik sınırları
+Uygulama DNS çözümlemesini kontrol eder ve her ağ isteğinde tekrar kontrol yaparak özel/yerel/rezerve IP'lere giden istekleri engellemeye çalışır. Ancak bu uygulama seviyesindeki kontroller tek başına DNS rebinding/TOCTOU riskini tamamen ortadan kaldırmaz. Gerçek üretim ortamında tarayıcı worker ayrıca ağ katmanı egress firewall/proxy ile özel ağlara ve metadata adreslerine erişemeyecek şekilde izole edilmelidir. Bu servis tam kapsamlı malware sandbox'ı veya güvenlik garantisi değildir.
 
-Bu uygulama bir eğitim/prototip tarayıcısıdır; profesyonel malware sandbox'ı veya mutlak ağ izolasyonu değildir. DNS kontrolü istek öncesinde yapılır; DNS rebinding/TOCTOU riskini tek başına ortadan kaldırmaz. Render Free planında ağ katmanı egress firewall'ı yapılandırılmadığından, bilinmeyen veya hassas URL'leri taramayın. Daha güçlü güvenlik için tarayıcıyı ayrı bir ağ politikası/egress proxy arkasına almak gerekir.
-
-Render Free servisleri hareketsizlikte uykuya geçebilir ve ilk istekte soğuk başlangıç yaşanabilir. 512 MB RAM, yoğun sayfalarda Chromium için yetersiz kalabilir.
-
-
-## Chrome / Edge eklentisi DeepSeek API ayarı
-
-Eklenti, `api/extension-analyze.js` uç noktasını çağırır. Vercel Project → Settings → Environment Variables içinde `DEEPSEEK_API_KEY` mevcut olmalı. Ayrıca `ALLOWED_EXTENSION_ORIGINS` değişkenine eklentinin kökenini ekleyin: `chrome-extension://<eklenti-kimliği>`. Edge ve Chrome kimlikleri farklıysa virgülle ayırın. Eklenti kimliği `edge://extensions` veya `chrome://extensions` → Scam Detector → Ayrıntılar ekranında görünür. Değişkeni ekledikten sonra Vercel deployment'ını yeniden başlatın/deploy edin.
-
-Yeni API yalnızca POST ve OPTIONS kabul eder; origin allowlist, istek boyutu/bağlantı sayısı sınırı ve basit IP hız sınırı uygular. DeepSeek anahtarı hiçbir zaman eklenti dosyalarına konulmaz.
+Render Free servisi uykuya geçebilir; ilk istekte soğuk başlangıç yaşanabilir. Ücretsiz kaynaklarda Chromium bazı ağır sayfalarda zaman aşımına uğrayabilir. Tarayıcı aynı anda tek toplu işi yürütür ve istemci başına 10 dakikada 3 toplu tarama sınırı uygular.

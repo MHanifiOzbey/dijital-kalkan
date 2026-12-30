@@ -75,7 +75,7 @@ ${question || "Bu mesaj ve bağlantı güvenli mi, ne yapmalıyım?"}`;
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "deepseek-chat",
+        model: "deepseek-flash",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }

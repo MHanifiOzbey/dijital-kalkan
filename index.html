@@ -12,8 +12,8 @@
             --accent-blue: #38bdf8;
             --accent-indigo: #6366f1;
             --danger-red: #ef4444;
-            --warning-amber: #fb923c;
-            --success-green: #34d399;
+            --warning-amber: #f59e0b;
+            --success-green: #10b981;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
@@ -146,82 +146,6 @@
             line-height: 1.5;
             color: #e2e8f0;
             white-space: pre-line;
-        }
-
-        /* Karar Kartı (Güvenli / Şüpheli / Yüksek Risk) */
-        .verdict-card {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            white-space: normal;
-        }
-
-        .verdict-banner {
-            padding: 13px 16px;
-            border-radius: 10px;
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            text-align: center;
-        }
-
-        .verdict-safe {
-            background: var(--success-green);
-            color: #052e16;
-            box-shadow: 0 0 18px rgba(52, 211, 153, 0.28);
-        }
-
-        .verdict-warn {
-            background: var(--warning-amber);
-            color: #1c1917;
-            box-shadow: 0 0 18px rgba(251, 146, 60, 0.28);
-        }
-
-        .verdict-danger {
-            background: var(--danger-red);
-            color: #ffffff;
-            box-shadow: 0 0 18px rgba(239, 68, 68, 0.32);
-        }
-
-        .verdict-explanation {
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 10px;
-            padding: 12px 14px;
-            font-size: 13px;
-            line-height: 1.55;
-            color: #f1f5f9;
-            white-space: pre-line;
-        }
-
-        .tech-details {
-            background: #0b1120;
-            border: 1px solid #1e293b;
-            border-radius: 10px;
-            padding: 8px 12px;
-        }
-
-        .tech-details summary {
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-muted);
-            user-select: none;
-        }
-
-        .tech-details summary:hover {
-            color: var(--accent-blue);
-        }
-
-        .tech-details-body {
-            margin-top: 9px;
-            padding-top: 9px;
-            border-top: 1px solid #1e293b;
-            font-size: 11.5px;
-            line-height: 1.55;
-            color: var(--text-muted);
-            white-space: pre-line;
-            word-break: break-word;
         }
 
         .inbox-title {
@@ -496,10 +420,6 @@
         let currentMessage = "";
         let currentSelectedLink = null;
 
-        const SHORT_FORMAT_PROMPT =
-            " Yanıtın ilk satırına SADECE şu etiketlerden birini yaz: [GÜVENLİ], [ŞÜPHELİ] veya [YÜKSEK RİSK]. " +
-            "Hemen alt satırda kullanıcı için en fazla 3 kısa ve net cümleyle gerekçe ile önerini yaz; uzun listeler ve başlıklar kullanma.";
-
         function extractLinks(text) {
             const matches = text.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi) || [];
             return [...new Set(matches)];
@@ -578,112 +498,24 @@
             const targetLink = linkUrl || (links.length > 0 ? links[0] : null);
             const linkInfo = targetLink ? analyzeSingleLink(targetLink) : null;
             const msgInfo = analyzeMessageText(msgText || "");
-            const isDanger = (linkInfo && linkInfo.level === "danger") || msgInfo.isRisky;
-            const isWarn = !isDanger && linkInfo && linkInfo.level === "warn";
+            const isRisky = (linkInfo && linkInfo.level !== "safe") || msgInfo.isRisky;
 
-            const tag = isDanger ? "[YÜKSEK RİSK]" : isWarn ? "[ŞÜPHELİ]" : "[GÜVENLİ]";
-            const summary = targetLink
-                ? `"${targetLink}" bağlantısı için tespitler: ${linkInfo.reasons.join(", ")}.${msgInfo.isRisky ? " Metin unsurları: " + msgInfo.flags.join(", ") + "." : ""}`
-                : msgInfo.isRisky
-                    ? `Mesajda şu risk unsurları öne çıkıyor: ${msgInfo.flags.join(", ")}.`
-                    : "Mesaj içeriğinde belirgin oltalama veya sahte yönlendirme işareti görünmüyor.";
-            const advice = (isDanger || isWarn)
-                ? "Bağlantıya tıklamayın, kişisel/banka bilgisi paylaşmayın ve göndereni engelleyin."
-                : "Yine de emin olamadığınız durumlarda resmi uygulama veya müşteri hattı üzerinden doğrulama yapın.";
-
-            return `${tag}\n${summary}\n${advice}`;
-        }
-
-        function parseVerdict(rawText) {
-            const text = String(rawText || "").trim();
-            const tagMatch = text.match(/^\s*\*{0,2}\[([^\]]+)\]\*{0,2}\s*/);
-
-            if (tagMatch) {
-                const tag = tagMatch[1].toLocaleUpperCase("tr-TR").trim();
-                const cleanText = text.slice(tagMatch[0].length).trim() || text;
-
-                if (tag.includes("GÜVENLİ") && !tag.includes("DEĞİL")) {
-                    return { level: "safe", label: "✅ GÜVENLİ", explanation: cleanText };
-                }
-                if (tag.includes("DÜŞÜK RİSK")) {
-                    return { level: "safe", label: "✅ GÜVENLİ", explanation: cleanText };
-                }
-                if (tag.includes("YÜKSEK") || tag.includes("TEHLİKE")) {
-                    return { level: "danger", label: "🚨 YÜKSEK RİSK", explanation: cleanText };
-                }
-                return { level: "warn", label: "⚠️ ŞÜPHELİ / RİSKLİ", explanation: cleanText };
-            }
-
-            const firstLine = (text.split("\n")[0] || "").toLocaleLowerCase("tr-TR");
-            const lower = text.toLocaleLowerCase("tr-TR");
-
-            if (
-                firstLine.includes("yüksek risk") ||
-                firstLine.includes("tehlikeli") ||
-                lower.includes("yüksek risk") ||
-                lower.includes("güvenli değil")
-            ) {
-                return { level: "danger", label: "🚨 YÜKSEK RİSK", explanation: text };
-            }
-
-            if (
-                firstLine.includes("düşük risk") ||
-                (firstLine.includes("güvenli") && !firstLine.includes("güvensiz")) ||
-                (lower.includes("düşük risk") && !lower.includes("şüpheli"))
-            ) {
-                return { level: "safe", label: "✅ GÜVENLİ", explanation: text };
-            }
-
-            return { level: "warn", label: "⚠️ ŞÜPHELİ / RİSKLİ", explanation: text };
-        }
-
-        function renderVerdictCard({ level, label, explanation, techLines = null, reportUrl = null }) {
-            const box = document.getElementById("manualResultBox");
-            box.replaceChildren();
-
-            const card = document.createElement("div");
-            card.className = "verdict-card";
-
-            const banner = document.createElement("div");
-            banner.className = "verdict-banner verdict-" + level;
-            banner.textContent = label;
-            card.appendChild(banner);
-
-            const expBox = document.createElement("div");
-            expBox.className = "verdict-explanation";
-            expBox.textContent = explanation;
-            card.appendChild(expBox);
-
-            if (techLines && techLines.length > 0) {
-                const details = document.createElement("details");
-                details.className = "tech-details";
-
-                const summary = document.createElement("summary");
-                summary.textContent = "⚙️ Teknik Sandbox Detaylarını Göster";
-                details.appendChild(summary);
-
-                const body = document.createElement("div");
-                body.className = "tech-details-body";
-                body.textContent = techLines.join("\n");
-
-                if (reportUrl) {
-                    const linkWrap = document.createElement("div");
-                    linkWrap.style.marginTop = "10px";
-                    const link = document.createElement("a");
-                    link.href = reportUrl;
-                    link.target = "_blank";
-                    link.rel = "noopener noreferrer";
-                    link.textContent = "İncelenen sayfayı yeni sekmede aç ↗";
-                    link.style.color = "var(--accent-blue)";
-                    linkWrap.appendChild(link);
-                    body.appendChild(linkWrap);
-                }
-
-                details.appendChild(body);
-                card.appendChild(details);
-            }
-
-            box.appendChild(card);
+            return [
+                `1. Risk Durumu: ${isRisky ? "Şüpheli / Yüksek Risk" : "Düşük Risk"}`,
+                `2. Gerekçe: ${
+                    targetLink
+                        ? `"${targetLink}" bağlantısı için tespitler: ${linkInfo.reasons.join(", ")}. ${msgInfo.isRisky ? "Metin unsurları: " + msgInfo.flags.join(", ") + "." : ""}`
+                        : msgInfo.isRisky
+                            ? `Mesajda şu risk unsurları öne çıkıyor: ${msgInfo.flags.join(", ")}.`
+                            : "Mesaj içeriğinde belirgin oltalama veya sahte yönlendirme işareti görünmüyor."
+                }`,
+                `3. Öneri: ${
+                    isRisky
+                        ? "Bağlantıya tıklamayın, kişisel/banka bilgisi paylaşmayın ve göndereni engelleyin."
+                        : "Yine de emin olamadığınız durumlarda resmi uygulama veya müşteri hattı üzerinden doğrulama yapın."
+                }`,
+                `(Soru: "${question}")`
+            ].join("\n");
         }
 
         async function callGeminiBackend(messageText, selectedLink, question, scanResult = null) {
@@ -701,12 +533,25 @@
 
         const RENDER_SCANNER_URL = "https://scam-detector-scanner.onrender.com";
 
-        function showManualScanMessage(message) {
+        function showManualScanMessage(message, reportUrl) {
             const box = document.getElementById("manualResultBox");
             box.replaceChildren();
+
             const messageNode = document.createElement("div");
             messageNode.textContent = message;
             box.appendChild(messageNode);
+
+            if (reportUrl) {
+                const link = document.createElement("a");
+                link.href = reportUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "İncelenen sayfayı yeni sekmede aç";
+                link.style.display = "inline-block";
+                link.style.marginTop = "9px";
+                link.style.color = "var(--accent-blue)";
+                box.appendChild(link);
+            }
         }
 
         function normalizeScanUrl(rawUrl) {
@@ -739,19 +584,20 @@
 
             if (links.length === 0) {
                 const originalText = button.textContent;
-                const question = (customQ || "Bu mesaj güvenli mi, dolandırıcılık riski nedir?") + SHORT_FORMAT_PROMPT;
+                const question = customQ || "Bu mesaj güvenli mi, dolandırıcılık riski nedir?";
                 button.disabled = true;
                 button.textContent = "⏳ Mesaj analiz ediliyor...";
-                showManualScanMessage("Bağlantı bulunamadı, mesaj metni DeepSeek ile analiz ediliyor...");
+                showManualScanMessage("Bağlantı bulunamadı, mesaj metni doğrudan DeepSeek ile analiz ediliyor...");
 
                 try {
                     const aiAnswer = await callGeminiBackend(input, null, question);
-                    renderVerdictCard(parseVerdict(aiAnswer));
+                    showManualScanMessage(aiAnswer);
                 } catch (e) {
                     console.error("DeepSeek API hatası:", e);
-                    const fallback = parseVerdict(buildFallbackAnswer(input, null, customQ || "Güvenlik analizi"));
-                    fallback.explanation = "(Yedek yerel analiz — API hatası: " + e.message + ")\n\n" + fallback.explanation;
-                    renderVerdictCard(fallback);
+                    showManualScanMessage(
+                        "⚠️ [Yedek Yerel Analiz - API Hatası: " + e.message + "]\n\n" +
+                        buildFallbackAnswer(input, null, question)
+                    );
                 } finally {
                     button.disabled = false;
                     button.textContent = originalText;
@@ -791,7 +637,8 @@
 
                 const page = data.page || {};
                 const signals = data.signals || {};
-                const techLines = [
+                const lines = [
+                    "✅ Uzak tarayıcı incelemesi tamamlandı.",
                     "Gönderilen bağlantı: " + (data.submittedUrl || scanUrl),
                     "Son açılan adres: " + (page.finalUrl || "Belirlenemedi"),
                     "Sayfa başlığı: " + (page.title || "Bulunamadı"),
@@ -804,31 +651,29 @@
                     "Parola alanı bulundu: " + (signals.passwordField ? "Evet" : "Hayır"),
                     "Harici iframe sayısı: " + (signals.externalIframeCount ?? 0),
                     "Harici JavaScript sayısı: " + (signals.externalScriptCount ?? 0),
-                    "Sayfa metni özeti: " + (page.textPreview || "Alınamadı")
+                    "Sayfa metni: " + (page.textPreview || "Alınamadı"),
+                    "Önemli: Teknik gözlemler tek başına güvenlik hükmü değildir."
                 ];
-                const finalReportUrl = page.finalUrl && /^https?:\/\//i.test(page.finalUrl) ? page.finalUrl : null;
 
-                showManualScanMessage("✅ Sandbox taraması tamamlandı. DeepSeek sonucu özetliyor...");
+                showManualScanMessage(lines.join("\n") + "\n\n⏳ DeepSeek teknik bulguları değerlendiriyor...");
 
                 try {
-                    const aiQuestion = (customQ || "Bu bağlantıyı Playwright teknik tarama sonuçlarıyla birlikte değerlendir.") + SHORT_FORMAT_PROMPT;
-                    const aiAnswer = await callGeminiBackend(input, scanUrl, aiQuestion, data);
-                    const verdict = parseVerdict(aiAnswer);
-                    renderVerdictCard({
-                        ...verdict,
-                        techLines,
-                        reportUrl: finalReportUrl
-                    });
+                    const aiAnswer = await callGeminiBackend(
+                        input,
+                        scanUrl,
+                        customQ || "Bu bağlantıyı Playwright teknik tarama sonuçlarıyla birlikte değerlendir.",
+                        data
+                    );
+                    lines.push("", "========== DEEPSEEK GÜVENLİK DEĞERLENDİRMESİ ==========", aiAnswer);
                 } catch (aiError) {
                     console.error("DeepSeek analiz hatası:", aiError);
-                    const fallback = parseVerdict(buildFallbackAnswer(input, scanUrl, customQ || "Güvenlik analizi"));
-                    renderVerdictCard({
-                        ...fallback,
-                        explanation: "⚠️ DeepSeek yanıt veremedi (" + aiError.message + "). Yerel özet:\n\n" + fallback.explanation,
-                        techLines,
-                        reportUrl: finalReportUrl
-                    });
+                    lines.push("", "⚠️ DeepSeek değerlendirmesi yapılamadı: " + aiError.message);
                 }
+
+                showManualScanMessage(
+                    lines.join("\n"),
+                    page.finalUrl && /^https?:\/\//i.test(page.finalUrl) ? page.finalUrl : null
+                );
             } catch (error) {
                 console.error("Render izole link tarama hatası:", error);
                 showManualScanMessage("⚠️ İzole tarama yapılamadı: " + error.message);
@@ -860,7 +705,7 @@
         function clearManualBox() {
             document.getElementById("manualMessageInput").value = "";
             document.getElementById("manualQuestionInput").value = "";
-            showManualScanMessage("Yukarıdaki alana bir mesaj veya bağlantı yazıp \"🧪 Sandbox İncelemesi Başlat\" butonuna basabilirsin.");
+            document.getElementById("manualResultBox").innerText = "Yukarıdaki alana bir mesaj veya bağlantı yazıp \"🧪 Sandbox İncelemesi Başlat\" butonuna basabilirsin.";
         }
 
         function openChat(sender, text) {
