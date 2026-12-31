@@ -63,6 +63,19 @@ Proje bünyesine gelen SMS'leri arka planda analiz eden bir Android uygulaması 
 - Uygulama standart operatör SMS'lerini yakalar; internet üzerinden iletilen RCS sohbet mesajlarını kapsamaz.
 - Render servisi uyku modundayken bağlantı içeren ilk analizin tamamlanması daha uzun sürebilir.
 
+## Güvenlik ve Virüs Tarama Raporu
+
+Kullanıcı güvenini sağlamak amacıyla derlenen Android uygulaması (`app-debug.apk`), 67 farklı lisanslı antivirüs ve güvenlik motorunun yer aldığı **VirusTotal** üzerinde taranmıştır.
+
+- **Dosya Adı:** `app-debug.apk`
+- **Dosya Boyutu:** 2.16 MB
+- **Tarama Tarihi:** 31 Aralık 2026
+- **Tarama Sonucu:** **0 / 67** (Hiçbir güvenlik motoru zararlı yazılım tespit etmedi)
+- **SHA-256 Özeti:** `77d9f84cbbdb9d7db1a9b0850ab642a68f914a89e58314a48179f1a4b3583b0c`
+- **Doğrulanabilir Rapor:** [VirusTotal Tarama Raporunu Görüntüle](https://www.virustotal.com/gui/file/77d9f84cbbdb9d7db1a9b0850ab642a68f914a89e58314a48179f1a4b3583b0c)
+
+*Not: İndirilen APK dosyasının taratılan dosyayla birebir aynı olduğu yukarıdaki SHA-256 özeti üzerinden doğrulanabilir. Yeni bir derleme alındığında tarama raporu güncellenir.*
+
 ## Sürüm
 
 **v1.2.1**
