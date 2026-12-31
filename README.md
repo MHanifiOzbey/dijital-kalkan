@@ -38,6 +38,31 @@ Scam Detector bir antivirüs veya tam kapsamlı zararlı yazılım analiz sistem
 - Form değerleri, çerezler ve kullanıcının açık tarayıcı oturumu kopyalanmaz. Tarayıcı formları doldurmaz veya göndermez; dosya indirmelerini de kabul etmez.
 - Bu araç antivirüs veya tam kapsamlı zararlı yazılım sandbox'ı değildir ve kesin güvenlik garantisi vermez.
 
+## Android SMS Güvenlik Uygulaması (APK)
+
+Proje bünyesine gelen SMS'leri arka planda analiz eden bir Android uygulaması (`android/` dizini) ve GitHub Actions üzerinden otomatik APK derleme iş akışı (`.github/workflows/build-apk.yml`) eklenmiştir.
+
+### Nasıl çalışır?
+
+1. Uygulama, telefona gelen standart SMS mesajlarını arka planda yakalar (`BroadcastReceiver` ve `WorkManager`).
+2. Gizlilik amacıyla, içinde bağlantı bulunmayan tek kullanımlık doğrulama kodları (OTP) sunucuya gönderilmeden yerel olarak atlanır.
+3. Mesaj içinde bağlantı varsa önce Render üzerindeki Playwright servisinde incelenir.
+4. Mesaj metni ve varsa bağlantı tarama bulguları Vercel API üzerinden DeepSeek'e iletilir.
+5. Değerlendirme sonucu (**GÜVENLİ**, **ŞÜPHELİ / RİSKLİ** veya **YÜKSEK RİSK**) bildirim olarak gösterilir ve uygulama içi geçmiş listesine kaydedilir.
+6. Uygulama arayüzünde hızlı manuel test alanı ve canlı Vercel API adresini düzenleme seçeneği bulunur.
+
+### APK derleme ve kurulum
+
+1. `android/` dizininde veya iş akışı dosyasında değişiklik yapıldığında GitHub Actions (**Build Android APK**) otomatik olarak debug APK dosyasını derler.
+2. GitHub deposundaki **Actions** sekmesinden son başarılı derlemeye girilerek **Artifacts** altındaki `dijital-kalkan-sms-apk` arşivi indirilir ve içindeki `app-debug.apk` telefona kurulur.
+3. Android 13 ve üzeri cihazlarda SMS iznini etkinleştirmek için **Uygulama Bilgisi** ekranından **Kısıtlı ayarlara izin ver** seçeneği açılır; ardından **SMS** ve **Bildirim** izinleri verilir.
+4. Arka planda kesintisiz çalışması için uygulama ayarlarından pil kısıtlamasının kaldırılması ve varsa **Otomatik başlatma** izninin açılması önerilir.
+
+### Android uygulaması sınırlamaları
+
+- Uygulama standart operatör SMS'lerini yakalar; internet üzerinden iletilen RCS sohbet mesajlarını kapsamaz.
+- Render servisi uyku modundayken bağlantı içeren ilk analizin tamamlanması daha uzun sürebilir.
+
 ## Sürüm
 
 **v1.2.1**
